@@ -13,7 +13,7 @@ export default async function NewExamPage() {
       <PageHeader
         title="New exam"
         description="Add the questions in the next step."
-        back={{ href: "/teacher", label: "Your exams" }}
+        back={{ href: "/teacher", label: "Dashboard" }}
       />
       <Card className="max-w-2xl">
         <ExamForm action={createExam} />
