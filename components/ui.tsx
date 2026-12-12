@@ -86,9 +86,9 @@ export function Badge({
 
 const statuses = {
   in_progress: { tone: "indigo", label: "In progress" },
-  grading: { tone: "amber", label: "Grading" },
-  graded: { tone: "green", label: "Graded" },
-  grading_failed: { tone: "red", label: "Needs teacher review" },
+  grading: { tone: "amber", label: "Scoring" },
+  graded: { tone: "green", label: "Scored" },
+  grading_failed: { tone: "red", label: "Waiting for review" },
 } as const;
 
 export function StatusBadge({ status }: { status: SubmissionStatus }) {

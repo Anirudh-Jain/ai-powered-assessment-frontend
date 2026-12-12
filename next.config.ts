@@ -4,6 +4,25 @@ const nextConfig: NextConfig = {
   // Produces the self-contained server used by the Dockerfile.
   output: "standalone",
   poweredByHeader: false,
+  // Keeps links from before the addresses were renamed working.
+  async redirects() {
+    return [
+      ["teacher", "creator"],
+      ["student", "participant"],
+    ].flatMap(([from, to]) => [
+      {
+        source: `/${from}/exams/:path+`,
+        destination: `/${to}/assessments/:path+`,
+        permanent: true,
+      },
+      {
+        source: `/${from}/submissions/:path+`,
+        destination: `/${to}/attempts/:path+`,
+        permanent: true,
+      },
+      { source: `/${from}`, destination: `/${to}`, permanent: true },
+    ]);
+  },
   async headers() {
     return [
       {

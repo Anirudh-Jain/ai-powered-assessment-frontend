@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { saveAnswers, submitExam } from "@/lib/actions";
+import { count } from "@/lib/format";
 import type { Submission, SubmissionItem } from "@/lib/types";
 import { MarkSections } from "./mark-sections";
 import { buttonClass, Card, FormMessage, inputClass } from "./ui";
@@ -181,7 +182,7 @@ export function ExamTaker({ submission }: { submission: Submission }) {
         <div className="mt-6 space-y-4">
           <FormMessage error={error} />
           <button className={buttonClass()} disabled={submitting}>
-            {submitting ? "Submitting…" : "Submit exam"}
+            {submitting ? "Submitting…" : "Submit assessment"}
           </button>
         </div>
       </form>
@@ -204,7 +205,7 @@ function QuestionInput({
     <>
       {number}. {item.question_text}{" "}
       <span className="text-sm font-normal text-slate-500">
-        ({item.marks} mark{item.marks === 1 ? "" : "s"})
+        ({count(item.marks, "point")})
       </span>
     </>
   );

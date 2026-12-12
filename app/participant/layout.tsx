@@ -5,10 +5,10 @@ import { WakingNotice } from "@/components/waking-notice";
 // Server Actions on these pages may wait for AI or for a sleeping backend.
 export const maxDuration = 120;
 
-export default function TeacherLayout({ children }: LayoutProps<"/teacher">) {
+export default function ParticipantLayout({ children }: LayoutProps<"/participant">) {
   return (
     <Suspense fallback={<WakingNotice />}>
-      <AppShell role="teacher">{children}</AppShell>
+      <AppShell role="student">{children}</AppShell>
     </Suspense>
   );
 }

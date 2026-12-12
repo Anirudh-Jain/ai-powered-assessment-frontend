@@ -10,17 +10,17 @@ import { load, requireRole } from "@/lib/dal";
 import { count } from "@/lib/format";
 import type { Exam } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Exams" };
+export const metadata: Metadata = { title: "Assessments" };
 
 export default async function StudentPage() {
   await requireRole("student");
   const exams = await load<Exam[]>("/exams");
   return (
     <>
-      <PageHeader title="Exams" />
+      <PageHeader title="Assessments" />
       {exams.length === 0 && (
-        <EmptyState title="No exams available">
-          Exams appear here as soon as a teacher publishes them.
+        <EmptyState title="No assessments available">
+          Assessments appear here as soon as a creator publishes them.
         </EmptyState>
       )}
       <ul className="grid gap-4 sm:grid-cols-2">
@@ -55,12 +55,16 @@ export default async function StudentPage() {
 
 function ExamLink({ exam }: { exam: Exam }) {
   if (!exam.submission_id) {
-    return <ButtonLink href={`/student/exams/${exam.id}`}>View exam</ButtonLink>;
+    return (
+      <ButtonLink href={`/participant/assessments/${exam.id}`}>
+        View assessment
+      </ButtonLink>
+    );
   }
   const inProgress = exam.submission_status === "in_progress";
   return (
     <ButtonLink
-      href={`/student/submissions/${exam.submission_id}`}
+      href={`/participant/attempts/${exam.submission_id}`}
       variant={inProgress ? "primary" : "secondary"}
     >
       {inProgress ? "Continue" : "See result"}

@@ -12,7 +12,7 @@ export function ExamForm({
   return (
     <ActionForm
       action={action}
-      submitLabel={exam ? "Save details" : "Create exam"}
+      submitLabel={exam ? "Save details" : "Create assessment"}
       pendingLabel="Saving…"
     >
       <Field label="Title">
@@ -24,7 +24,7 @@ export function ExamForm({
           required
         />
       </Field>
-      <Field label="Description" hint="Optional. Shown to students.">
+      <Field label="Description" hint="Optional. Shown to participants.">
         <textarea
           className={inputClass}
           name="description"
@@ -45,7 +45,7 @@ export function ExamForm({
             required
           />
         </Field>
-        <Field label="Pass mark (%)">
+        <Field label="Passing score (%)">
           <input
             className={inputClass}
             type="number"

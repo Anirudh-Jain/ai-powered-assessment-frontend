@@ -12,12 +12,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Link previews need a full address. Vercel provides the production domain.
+const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(domain ? `https://${domain}` : "http://localhost:3000"),
   title: {
-    default: "AI Powered Assessment Platform",
-    template: "%s | AI Assessment",
+    default: "Assenzo: AI-powered assessments",
+    template: "%s | Assenzo",
   },
-  description: "AI-powered assessment and examination platform",
+  description:
+    "Draft questions with AI, run timed assessments and score written answers with feedback.",
+  openGraph: { siteName: "Assenzo", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

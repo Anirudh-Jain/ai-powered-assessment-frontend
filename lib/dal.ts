@@ -2,6 +2,7 @@ import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { api, ApiError } from "./api";
+import { ROLES } from "./roles";
 import { getToken } from "./session";
 import type { Role, User } from "./types";
 
@@ -19,7 +20,7 @@ export const getUser = cache(async (): Promise<User | null> => {
 export async function requireRole(role: Role): Promise<User> {
   const user = await getUser();
   if (!user) redirect("/login");
-  if (user.role !== role) redirect(`/${user.role}`);
+  if (user.role !== role) redirect(ROLES[user.role].home);
   return user;
 }
 

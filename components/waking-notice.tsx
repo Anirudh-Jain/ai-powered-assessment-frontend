@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** A loading state that explains itself if free hosting is waking up. */
+/** A loading state that explains itself if the server is waking up. */
 export function WakingNotice() {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -19,7 +19,7 @@ export function WakingNotice() {
         <>
           <p className="font-medium text-slate-900">Waking up the server…</p>
           <p className="mt-1 text-sm">
-            The free host sleeps when idle. This can take about a minute.
+            It rests when nobody is using it. This can take about a minute.
           </p>
         </>
       ) : (

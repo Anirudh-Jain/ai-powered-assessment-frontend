@@ -8,11 +8,11 @@ import { path } from "@/lib/api";
 import { load, requireRole } from "@/lib/dal";
 import type { Submission } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Exam" };
+export const metadata: Metadata = { title: "Assessment" };
 
 export default async function SubmissionPage({
   params,
-}: PageProps<"/student/submissions/[id]">) {
+}: PageProps<"/participant/attempts/[id]">) {
   await requireRole("student");
   const { id } = await params;
   const submission = await load<Submission>(path`/submissions/${id}`);
@@ -20,7 +20,7 @@ export default async function SubmissionPage({
     <>
       <PageHeader
         title={submission.exam_title}
-        back={{ href: "/student", label: "Exams" }}
+        back={{ href: "/participant", label: "Assessments" }}
       />
       <Content submission={submission} />
     </>
@@ -35,7 +35,7 @@ function Content({ submission }: { submission: Submission }) {
       return (
         <>
           <AutoRefresh />
-          <EmptyState title="Your answers are being graded">
+          <EmptyState title="Your answers are being scored">
             This page updates by itself. Written answers can take a minute.
           </EmptyState>
         </>
@@ -43,8 +43,8 @@ function Content({ submission }: { submission: Submission }) {
     case "grading_failed":
       return (
         <EmptyState title="Your answers are submitted">
-          Automatic grading did not finish, so your teacher needs to review it.
-          Check back later for your result.
+          Automatic scoring did not finish, so the creator will review your
+          answers. Check back later for your result.
         </EmptyState>
       );
     case "graded":

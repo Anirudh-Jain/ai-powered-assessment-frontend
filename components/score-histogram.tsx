@@ -1,9 +1,9 @@
 import { count } from "@/lib/format";
 
-// Wide bands, so a class-sized group still forms a readable shape.
+// Wide bands, so a small group still forms a readable shape.
 const BIN_SIZE = 20;
 
-/** How many students scored in each band, with the pass mark. */
+/** How many participants scored in each band, with the passing score. */
 export function ScoreHistogram({
   percentages,
   passMark,
@@ -53,7 +53,7 @@ export function ScoreHistogram({
                 key={from}
                 role="img"
                 tabIndex={0}
-                aria-label={`${label}: ${count(students, "student")}`}
+                aria-label={`${label}: ${count(students, "participant")}`}
                 className="group relative flex flex-1 items-end justify-center rounded-sm hover:bg-slate-900/3 focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
                 <div
@@ -65,7 +65,7 @@ export function ScoreHistogram({
                   style={{ bottom: `${(students / top) * 100}%` }}
                 >
                   <span className="block font-semibold">
-                    {count(students, "student")}
+                    {count(students, "participant")}
                   </span>
                   <span className="text-slate-300">{label}</span>
                 </div>
@@ -80,7 +80,7 @@ export function ScoreHistogram({
             <span
               className={`absolute bottom-full text-xs whitespace-nowrap text-slate-700 ${passMark > 50 ? "right-0" : "left-0"}`}
             >
-              Pass mark {passMark}%
+              Passing score {passMark}%
             </span>
           </div>
         </div>
@@ -105,7 +105,7 @@ export function ScoreHistogram({
         </summary>
         <table className="mt-3 w-full max-w-xs text-left">
           <caption className="pb-2 text-left text-slate-600">
-            Pass mark: {passMark}%
+            Passing score: {passMark}%
           </caption>
           <thead className="text-slate-600">
             <tr>
@@ -113,7 +113,7 @@ export function ScoreHistogram({
                 Score
               </th>
               <th scope="col" className="py-1 text-right font-medium">
-                Students
+                Participants
               </th>
             </tr>
           </thead>

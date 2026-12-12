@@ -28,7 +28,7 @@ export function AnswerReview({
           {item.answer || <em className="text-slate-500">No answer</em>}
         </Entry>
         {item.correct_answer !== null && (
-          <Entry label={item.options ? "Correct answer" : "Reference answer"}>
+          <Entry label={item.options ? "Correct answer" : "Model answer"}>
             {item.correct_answer}
           </Entry>
         )}
@@ -76,7 +76,7 @@ export function ScoreSummary({
           {passed ? "Passed" : "Not passed"}
         </Badge>
         <p className="mt-1 text-sm text-slate-600">
-          Pass mark: {passPercentage}%
+          Passing score: {passPercentage}%
         </p>
       </div>
     </Card>

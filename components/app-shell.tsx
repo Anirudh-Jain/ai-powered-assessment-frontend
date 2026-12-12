@@ -1,9 +1,10 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { logout, switchDemoRole } from "@/lib/actions";
 import { requireRole } from "@/lib/dal";
+import { ROLES } from "@/lib/roles";
 import { isDemo } from "@/lib/session";
 import type { Role } from "@/lib/types";
+import { Logo } from "./logo";
 
 export async function AppShell({
   role,
@@ -18,19 +19,17 @@ export async function AppShell({
     <>
       {(await isDemo()) && (
         <div className="bg-indigo-700 px-6 py-2 text-center text-sm text-white">
-          Demo workspace: you are the {role}.{" "}
+          Demo workspace: you are the {ROLES[role].name}.{" "}
           <form action={switchDemoRole.bind(null, otherRole)} className="inline">
             <button className="font-medium underline underline-offset-2 hover:no-underline">
-              Switch to the {otherRole}
+              Switch to the {ROLES[otherRole].name}
             </button>
           </form>
         </div>
       )}
       <nav className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4">
-          <Link href={`/${role}`} className="font-semibold">
-            AI Assessment
-          </Link>
+          <Logo href={ROLES[role].home} />
           <div className="flex items-center gap-4 text-sm text-slate-600">
             <span>{user.full_name}</span>
             <form action={logout}>

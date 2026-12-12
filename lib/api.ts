@@ -32,7 +32,7 @@ function errorMessage(status: number, body: unknown) {
     if (msg.startsWith("Value error, ")) return msg.slice(13);
     const field = loc.filter((part) => part !== "body").at(-1);
     return typeof field === "string"
-      ? `${field.replaceAll("_", " ")}: ${msg}`
+      ? `${field.replaceAll("_", " ").replace("marks", "points")}: ${msg}`
       : msg;
   }
   return `The server returned an error (${status}). Please try again.`;

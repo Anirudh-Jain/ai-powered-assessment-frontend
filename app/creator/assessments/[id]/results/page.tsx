@@ -12,11 +12,11 @@ import {
   type SubmissionSummary,
 } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Exam results" };
+export const metadata: Metadata = { title: "Assessment results" };
 
 export default async function ExamResultsPage({
   params,
-}: PageProps<"/teacher/exams/[id]/results">) {
+}: PageProps<"/creator/assessments/[id]/results">) {
   await requireRole("teacher");
   const { id } = await params;
   const [exam, submissions, questions] = await Promise.all([
@@ -32,15 +32,15 @@ export default async function ExamResultsPage({
     <>
       <PageHeader
         title="Results"
-        back={{ href: `/teacher/exams/${id}`, label: exam.title }}
+        back={{ href: `/creator/assessments/${id}`, label: exam.title }}
         description={
           graded > 0 &&
-          `Based on ${count(graded, "graded submission")} out of ${submissions.length}.`
+          `Based on ${count(graded, "scored attempt")} out of ${submissions.length}.`
         }
       />
       {graded === 0 ? (
         <EmptyState title="No results yet">
-          Results appear here once a submission has been graded.
+          Results appear here once an attempt has been scored.
         </EmptyState>
       ) : (
         <>
@@ -49,7 +49,7 @@ export default async function ExamResultsPage({
               {
                 label: "Average score",
                 value: `${average(percentages)}%`,
-                note: `Pass mark ${exam.pass_percentage}%`,
+                note: `Passing score ${exam.pass_percentage}%`,
               },
               {
                 label: "Pass rate",
@@ -70,7 +70,7 @@ export default async function ExamResultsPage({
             <Card>
               <h2 className="text-lg font-semibold">Score spread</h2>
               <p className="mt-1 mb-4 text-sm text-slate-600">
-                Number of students by score
+                Number of participants by score
               </p>
               <ScoreHistogram
                 percentages={percentages}
@@ -80,7 +80,7 @@ export default async function ExamResultsPage({
             <Card>
               <h2 className="text-lg font-semibold">Hardest questions</h2>
               <p className="mt-1 mb-4 text-sm text-slate-600">
-                Average marks earned on each question, lowest first
+                Average points earned on each question, lowest first
               </p>
               <ol className="space-y-5">
                 {questions.map((question) => (
@@ -118,7 +118,7 @@ function QuestionResult({
       </div>
       <p className="mt-1.5 text-xs text-slate-600">
         {QUESTION_TYPES[question_type]} · {Number(average_marks.toFixed(1))} of{" "}
-        {count(marks, "mark")} on average
+        {count(marks, "point")} on average
       </p>
     </li>
   );

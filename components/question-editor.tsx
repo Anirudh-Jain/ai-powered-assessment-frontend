@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { deleteQuestion, saveQuestion } from "@/lib/actions";
+import { count } from "@/lib/format";
 import {
   QUESTION_TYPES,
   type Question,
@@ -47,7 +48,7 @@ export function QuestionCard({
           {number}. {question.question_text}
         </h3>
         <Badge>
-          {question.marks} mark{question.marks === 1 ? "" : "s"}
+          {count(question.marks, "point")}
         </Badge>
       </div>
       {question.options ? (
@@ -68,7 +69,7 @@ export function QuestionCard({
         </ul>
       ) : (
         <p className="mt-3 text-sm whitespace-pre-line text-slate-600">
-          <span className="font-medium">Reference answer:</span>{" "}
+          <span className="font-medium">Model answer:</span>{" "}
           {question.correct_answer}
         </p>
       )}
@@ -177,7 +178,7 @@ function QuestionForm({
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Type">
+        <Field label="Question type">
           <select
             className={inputClass}
             value={type}
@@ -193,7 +194,7 @@ function QuestionForm({
             ))}
           </select>
         </Field>
-        <Field label="Marks">
+        <Field label="Points">
           <input
             className={inputClass}
             type="number"
@@ -253,8 +254,8 @@ function QuestionForm({
         </fieldset>
       ) : (
         <Field
-          label="Reference answer"
-          hint="The AI grades student answers against this."
+          label="Model answer"
+          hint="The AI scores written answers against this."
         >
           <textarea
             className={inputClass}

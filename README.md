@@ -1,14 +1,15 @@
-# AI Assessment: Web App
+# Assenzo: Web App
 
-Teachers draft exam questions with AI, students take timed exams, and written
-answers are graded automatically with feedback.
+Assenzo is an assessment platform for hiring, training and teaching. Creators draft
+questions with AI, participants take timed assessments, and written answers are
+scored automatically with feedback.
 
 **[Try the live demo](https://ai-powered-assessment.vercel.app)**: one click, no sign-up. The free API host sleeps
 when idle, so the first visit can take about a minute.
 
-| Generate questions | Take the exam | Get feedback |
+| Generate questions | Take the assessment | Get feedback |
 |---|---|---|
-| ![Form for generating questions with AI](public/screenshots/questions.png) | ![Student taking a timed exam](public/screenshots/exam.png) | ![Graded answer with marks and feedback](public/screenshots/result.png) |
+| ![Form for generating questions with AI](public/screenshots/questions.png) | ![Participant taking a timed assessment](public/screenshots/exam.png) | ![Scored answer with points and feedback](public/screenshots/result.png) |
 
 **Stack:** Next.js 16 (App Router, Server Components, Server Actions), React 19,
 TypeScript, Tailwind CSS 4
@@ -20,17 +21,17 @@ stack, and deployment steps.
 
 ## Features
 
-- **Dashboard:** totals, average score, exam search and filters, and submissions
-  that need a teacher's review.
-- **Exam results:** average score, pass rate, score spread and the hardest
+- **Dashboard:** totals, average score, assessment search and filters, and
+  attempts that need the creator's review.
+- **Results:** average score, pass rate, score spread and the hardest
   questions.
-- **Teachers:** create exams, generate or write questions, publish, review
-  submissions, change marks, and retry failed grading.
-- **Students:** timed exams with autosave and automatic submission, then results
-  with a score and feedback on every question. Questions are grouped by marks and
-  shuffled for each student.
+- **Creators:** create assessments, generate or write questions, publish, review
+  attempts, change points, and retry failed scoring.
+- **Participants:** timed assessments with autosave and automatic submission, then
+  results with a score and feedback on every question. Questions are grouped by
+  points and shuffled for each participant.
 - **One-click demo:** a private workspace with no sign-up, where visitors can
-  switch between the teacher and student views.
+  switch between the creator and participant views.
 
 ## Design notes
 
@@ -38,6 +39,8 @@ stack, and deployment steps.
   with a token kept in an `httpOnly` cookie, so page scripts cannot read it.
 - `lib/dal.ts` checks the signed-in user on every protected page, and the API
   authorizes every request again.
+- The code follows the API's names: `exam` is an assessment, `teacher` a creator,
+  `student` a participant, `submission` an attempt and `marks` are points.
 
 ## Run locally
 
