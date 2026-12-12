@@ -87,7 +87,11 @@ export default async function ManageExamPage({
         }
       >
         <section>
-          <h2 className="mb-4 text-xl font-semibold">Questions</h2>
+          <h2 className="text-xl font-semibold">Questions</h2>
+          <p className="mt-1 mb-4 text-sm text-slate-600">
+            Students see these grouped by marks, lowest first, and shuffled for
+            each student.
+          </p>
           <div className="space-y-4">
             {questions.length === 0 && (
               <EmptyState title="No questions yet">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AnswerReview, ScoreSummary } from "@/components/answer-review";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ExamTaker } from "@/components/exam-taker";
+import { MarkSections } from "@/components/mark-sections";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { path } from "@/lib/api";
 import { load, requireRole } from "@/lib/dal";
@@ -55,15 +56,15 @@ function Content({ submission }: { submission: Submission }) {
             passed={submission.passed}
             passPercentage={submission.pass_percentage}
           />
-          <div className="space-y-4">
-            {submission.items.map((item, index) => (
+          <MarkSections items={submission.items}>
+            {(item, number) => (
               <AnswerReview
                 key={item.question_id}
                 item={item}
-                number={index + 1}
+                number={number}
               />
-            ))}
-          </div>
+            )}
+          </MarkSections>
         </>
       );
   }

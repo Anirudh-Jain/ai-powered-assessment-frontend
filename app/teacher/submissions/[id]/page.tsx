@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AnswerReview, ScoreSummary } from "@/components/answer-review";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ActionButton, ActionForm } from "@/components/forms";
+import { MarkSections } from "@/components/mark-sections";
 import {
   Card,
   Field,
@@ -54,9 +55,9 @@ export default async function ReviewPage({
           passPercentage={submission.pass_percentage}
         />
       )}
-      <div className="space-y-4">
-        {submission.items.map((item, index) => (
-          <AnswerReview key={item.question_id} item={item} number={index + 1}>
+      <MarkSections items={submission.items}>
+        {(item, number) => (
+          <AnswerReview key={item.question_id} item={item} number={number}>
             {canMark && (
               <details
                 className="mt-4 border-t border-slate-100 pt-4"
@@ -99,8 +100,8 @@ export default async function ReviewPage({
               </details>
             )}
           </AnswerReview>
-        ))}
-      </div>
+        )}
+      </MarkSections>
     </>
   );
 }

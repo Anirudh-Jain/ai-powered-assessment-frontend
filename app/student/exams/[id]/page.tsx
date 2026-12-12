@@ -37,6 +37,10 @@ export default async function ExamIntroPage({
             You have {exam.duration_minutes} minutes. The clock keeps running
             even if you close the page.
           </li>
+          <li>
+            Questions are grouped by marks, lowest first, and shuffled for each
+            student.
+          </li>
           <li>You can take this exam once.</li>
           <li>
             Answers save as you go and are submitted automatically when time

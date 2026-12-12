@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { saveAnswers, submitExam } from "@/lib/actions";
 import type { Submission, SubmissionItem } from "@/lib/types";
+import { MarkSections } from "./mark-sections";
 import { buttonClass, Card, FormMessage, inputClass } from "./ui";
 
 const AUTOSAVE_DELAY_MS = 1500;
@@ -164,19 +165,18 @@ export function ExamTaker({ submission }: { submission: Submission }) {
           if (window.confirm(question)) void submit();
         }}
       >
-        <fieldset
-          disabled={submitting || secondsLeft === 0}
-          className="space-y-4"
-        >
-          {submission.items.map((item, index) => (
-            <QuestionInput
-              key={item.question_id}
-              item={item}
-              number={index + 1}
-              value={answers[item.question_id]}
-              onChange={(value) => setAnswer(item.question_id, value)}
-            />
-          ))}
+        <fieldset disabled={submitting || secondsLeft === 0}>
+          <MarkSections items={submission.items}>
+            {(item, number) => (
+              <QuestionInput
+                key={item.question_id}
+                item={item}
+                number={number}
+                value={answers[item.question_id]}
+                onChange={(value) => setAnswer(item.question_id, value)}
+              />
+            )}
+          </MarkSections>
         </fieldset>
         <div className="mt-6 space-y-4">
           <FormMessage error={error} />
