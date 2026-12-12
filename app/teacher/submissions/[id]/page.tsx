@@ -1,0 +1,106 @@
+import type { Metadata } from "next";
+import { AnswerReview, ScoreSummary } from "@/components/answer-review";
+import { AutoRefresh } from "@/components/auto-refresh";
+import { ActionButton, ActionForm } from "@/components/forms";
+import {
+  Card,
+  Field,
+  inputClass,
+  PageHeader,
+  StatusBadge,
+} from "@/components/ui";
+import { overrideMarks, regrade } from "@/lib/actions";
+import { path } from "@/lib/api";
+import { load, requireRole } from "@/lib/dal";
+import type { Submission } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Review submission" };
+
+export default async function ReviewPage({
+  params,
+}: PageProps<"/teacher/submissions/[id]">) {
+  await requireRole("teacher");
+  const { id } = await params;
+  const submission = await load<Submission>(path`/submissions/${id}`);
+  const { status } = submission;
+  const canMark = status === "graded" || status === "grading_failed";
+
+  return (
+    <>
+      <PageHeader
+        title={submission.student_name}
+        back={{
+          href: `/teacher/exams/${submission.exam_id}`,
+          label: submission.exam_title,
+        }}
+        description={<StatusBadge status={status} />}
+      >
+        {status === "grading_failed" && (
+          <ActionButton action={regrade.bind(null, id)} label="Retry grading" />
+        )}
+      </PageHeader>
+      {status === "grading" && <AutoRefresh />}
+      {status === "grading_failed" && (
+        <Card className="mb-6 border-red-200 bg-red-50 text-sm text-red-800">
+          The AI provider could not grade every answer. It may be busy or out of
+          quota. Retry later, or set the missing marks yourself.
+        </Card>
+      )}
+      {submission.final_score !== null && (
+        <ScoreSummary
+          score={submission.final_score}
+          total={submission.total_marks}
+          passed={submission.passed}
+          passPercentage={submission.pass_percentage}
+        />
+      )}
+      <div className="space-y-4">
+        {submission.items.map((item, index) => (
+          <AnswerReview key={item.question_id} item={item} number={index + 1}>
+            {canMark && (
+              <details
+                className="mt-4 border-t border-slate-100 pt-4"
+                open={item.marks_obtained === null}
+              >
+                <summary className="cursor-pointer text-sm font-medium text-indigo-700">
+                  {item.marks_obtained === null ? "Set marks" : "Change marks"}
+                </summary>
+                <div className="mt-4 max-w-md">
+                  <ActionForm
+                    // Remounts with fresh defaults when the saved marks change.
+                    key={`${item.marks_obtained}-${item.feedback}`}
+                    action={overrideMarks.bind(null, id, item.question_id)}
+                    submitLabel="Save marks"
+                    pendingLabel="Saving…"
+                  >
+                    <Field label={`Marks (out of ${item.marks})`}>
+                      <input
+                        className={inputClass}
+                        type="number"
+                        name="marks_obtained"
+                        defaultValue={item.marks_obtained ?? ""}
+                        min={0}
+                        max={item.marks}
+                        step="any"
+                        required
+                      />
+                    </Field>
+                    <Field label="Feedback">
+                      <textarea
+                        className={inputClass}
+                        name="feedback"
+                        defaultValue={item.feedback ?? ""}
+                        maxLength={5000}
+                        rows={3}
+                      />
+                    </Field>
+                  </ActionForm>
+                </div>
+              </details>
+            )}
+          </AnswerReview>
+        ))}
+      </div>
+    </>
+  );
+}

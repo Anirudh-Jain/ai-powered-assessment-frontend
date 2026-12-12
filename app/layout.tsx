@@ -13,7 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Powered Assessment Platform",
+  title: {
+    default: "AI Powered Assessment Platform",
+    template: "%s | AI Assessment",
+  },
   description: "AI-powered assessment and examination platform",
 };
 
@@ -27,7 +30,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col bg-slate-50 font-sans text-slate-900">
+        {children}
+      </body>
     </html>
   );
 }
