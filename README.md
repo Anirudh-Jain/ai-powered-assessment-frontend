@@ -3,6 +3,9 @@
 Teachers draft exam questions with AI, students take timed exams, and written
 answers are graded automatically with feedback.
 
+**[Try the live demo](https://ai-powered-assessment.vercel.app)**: one click, no sign-up. The free API host sleeps
+when idle, so the first visit can take about a minute.
+
 | Generate questions | Take the exam | Get feedback |
 |---|---|---|
 | ![Teacher reviewing AI-generated questions](docs/teacher-generate.jpg) | ![Student taking a timed exam](docs/student-exam.jpg) | ![Graded result with score and feedback](docs/student-result.jpg) |
