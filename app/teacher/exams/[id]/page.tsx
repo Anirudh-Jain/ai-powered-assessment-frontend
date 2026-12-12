@@ -1,0 +1,188 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ExamForm } from "@/components/exam-form";
+import { ActionButton } from "@/components/forms";
+import { GenerateForm } from "@/components/generate-form";
+import { LocalTime } from "@/components/local-time";
+import { AddQuestion, QuestionCard } from "@/components/question-editor";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  PageHeader,
+  StatusBadge,
+} from "@/components/ui";
+import { deleteExam, setPublished, updateExam } from "@/lib/actions";
+import { path } from "@/lib/api";
+import { load, requireRole } from "@/lib/dal";
+import { count } from "@/lib/format";
+import type { Exam, Question, SubmissionSummary } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Manage exam" };
+
+export default async function ManageExamPage({
+  params,
+}: PageProps<"/teacher/exams/[id]">) {
+  await requireRole("teacher");
+  const { id } = await params;
+  const [exam, questions, submissions] = await Promise.all([
+    load<Exam>(path`/exams/${id}`),
+    load<Question[]>(path`/exams/${id}/questions`),
+    load<SubmissionSummary[]>(path`/submissions?exam_id=${id}`),
+  ]);
+  const draft = !exam.is_published;
+
+  return (
+    <>
+      <PageHeader
+        title={exam.title}
+        back={{ href: "/teacher", label: "Your exams" }}
+        description={
+          <>
+            <Badge tone={draft ? "slate" : "green"}>
+              {draft ? "Draft" : "Published"}
+            </Badge>{" "}
+            <span className="ml-2 text-sm">
+              {count(exam.question_count, "question")} ·{" "}
+              {count(exam.total_marks, "mark")} ·{" "}
+              {exam.duration_minutes} min · pass mark {exam.pass_percentage}%
+            </span>
+          </>
+        }
+      >
+        {draft && questions.length > 0 && (
+          <ActionButton
+            action={setPublished.bind(null, id, true)}
+            label="Publish"
+            confirm="Publish this exam? Students will be able to start it."
+          />
+        )}
+        {!draft && submissions.length === 0 && (
+          <ActionButton
+            action={setPublished.bind(null, id, false)}
+            label="Unpublish to edit"
+            variant="secondary"
+          />
+        )}
+        {submissions.length === 0 && (
+          <ActionButton
+            action={deleteExam.bind(null, id)}
+            label="Delete"
+            confirm="Delete this exam and its questions? This cannot be undone."
+            variant="danger"
+          />
+        )}
+      </PageHeader>
+
+      {!draft && (
+        <section className="mb-10">
+          <h2 className="mb-4 text-xl font-semibold">Submissions</h2>
+          <SubmissionTable submissions={submissions} />
+        </section>
+      )}
+
+      <div
+        className={
+          draft ? "grid items-start gap-8 lg:grid-cols-[1fr_20rem]" : undefined
+        }
+      >
+        <section>
+          <h2 className="mb-4 text-xl font-semibold">Questions</h2>
+          <div className="space-y-4">
+            {questions.length === 0 && (
+              <EmptyState title="No questions yet">
+                Generate some with AI, or write your own.
+              </EmptyState>
+            )}
+            {questions.map((question, index) => (
+              <QuestionCard
+                key={question.id}
+                examId={id}
+                question={question}
+                number={index + 1}
+                editable={draft}
+              />
+            ))}
+            {draft && <AddQuestion examId={id} />}
+          </div>
+        </section>
+        {draft && (
+          <aside className="space-y-6 max-lg:order-first">
+            <Card>
+              <h2 className="mb-4 text-lg font-semibold">Generate with AI</h2>
+              <GenerateForm examId={id} />
+            </Card>
+            <Card>
+              <details>
+                <summary className="cursor-pointer text-lg font-semibold">
+                  Exam details
+                </summary>
+                <div className="mt-4">
+                  <ExamForm action={updateExam.bind(null, id)} exam={exam} />
+                </div>
+              </details>
+            </Card>
+          </aside>
+        )}
+      </div>
+    </>
+  );
+}
+
+function SubmissionTable({
+  submissions,
+}: {
+  submissions: SubmissionSummary[];
+}) {
+  if (submissions.length === 0) {
+    return <EmptyState title="Nobody has started this exam yet" />;
+  }
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b border-slate-200 text-slate-500">
+          <tr>
+            {["Student", "Started", "Status", "Score", "Result"].map((name) => (
+              <th key={name} scope="col" className="px-5 py-3 font-medium">
+                {name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {submissions.map((submission) => (
+            <tr key={submission.id}>
+              <td className="px-5 py-3">
+                <Link
+                  href={`/teacher/submissions/${submission.id}`}
+                  className="font-medium text-indigo-700 hover:underline"
+                >
+                  {submission.student_name}
+                </Link>
+                <div className="text-slate-500">{submission.student_email}</div>
+              </td>
+              <td className="px-5 py-3 whitespace-nowrap">
+                <LocalTime value={submission.started_at} />
+              </td>
+              <td className="px-5 py-3">
+                <StatusBadge status={submission.status} />
+              </td>
+              <td className="px-5 py-3 whitespace-nowrap">
+                {submission.final_score === null
+                  ? "–"
+                  : `${submission.final_score} / ${submission.total_marks}`}
+              </td>
+              <td className="px-5 py-3">
+                {submission.passed === null
+                  ? "–"
+                  : submission.passed
+                    ? "Passed"
+                    : "Not passed"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
