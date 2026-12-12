@@ -15,11 +15,11 @@ import { path } from "@/lib/api";
 import { load, requireRole } from "@/lib/dal";
 import type { Submission } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Review submission" };
+export const metadata: Metadata = { title: "Review attempt" };
 
 export default async function ReviewPage({
   params,
-}: PageProps<"/teacher/submissions/[id]">) {
+}: PageProps<"/creator/attempts/[id]">) {
   await requireRole("teacher");
   const { id } = await params;
   const submission = await load<Submission>(path`/submissions/${id}`);
@@ -31,20 +31,20 @@ export default async function ReviewPage({
       <PageHeader
         title={submission.student_name}
         back={{
-          href: `/teacher/exams/${submission.exam_id}`,
+          href: `/creator/assessments/${submission.exam_id}`,
           label: submission.exam_title,
         }}
         description={<StatusBadge status={status} />}
       >
         {status === "grading_failed" && (
-          <ActionButton action={regrade.bind(null, id)} label="Retry grading" />
+          <ActionButton action={regrade.bind(null, id)} label="Retry scoring" />
         )}
       </PageHeader>
       {status === "grading" && <AutoRefresh />}
       {status === "grading_failed" && (
         <Card className="mb-6 border-red-200 bg-red-50 text-sm text-red-800">
-          The AI provider could not grade every answer. It may be busy or out of
-          quota. Retry later, or set the missing marks yourself.
+          The AI provider could not score every answer. It may be busy or out of
+          quota. Retry later, or set the missing points yourself.
         </Card>
       )}
       {submission.final_score !== null && (
@@ -64,17 +64,17 @@ export default async function ReviewPage({
                 open={item.marks_obtained === null}
               >
                 <summary className="cursor-pointer text-sm font-medium text-indigo-700">
-                  {item.marks_obtained === null ? "Set marks" : "Change marks"}
+                  {item.marks_obtained === null ? "Set points" : "Change points"}
                 </summary>
                 <div className="mt-4 max-w-md">
                   <ActionForm
                     // Remounts with fresh defaults when the saved marks change.
                     key={`${item.marks_obtained}-${item.feedback}`}
                     action={overrideMarks.bind(null, id, item.question_id)}
-                    submitLabel="Save marks"
+                    submitLabel="Save points"
                     pendingLabel="Saving…"
                   >
-                    <Field label={`Marks (out of ${item.marks})`}>
+                    <Field label={`Points (out of ${item.marks})`}>
                       <input
                         className={inputClass}
                         type="number"

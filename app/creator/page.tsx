@@ -33,10 +33,10 @@ export default async function TeacherPage() {
   return (
     <>
       <PageHeader title="Dashboard" description={`Welcome, ${user.full_name}.`}>
-        <ButtonLink href="/teacher/exams/new">New exam</ButtonLink>
+        <ButtonLink href="/creator/assessments/new">New assessment</ButtonLink>
       </PageHeader>
       {exams.length === 0 ? (
-        <EmptyState title="No exams yet">
+        <EmptyState title="No assessments yet">
           Create one, then let AI draft the questions.
         </EmptyState>
       ) : (
@@ -48,7 +48,7 @@ export default async function TeacherPage() {
           />
           <div className="grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
             <section>
-              <h2 className="mb-4 text-xl font-semibold">Your exams</h2>
+              <h2 className="mb-4 text-xl font-semibold">Your assessments</h2>
               <ExamList exams={exams} />
             </section>
             <aside className="space-y-8">
@@ -58,7 +58,7 @@ export default async function TeacherPage() {
                   submissions={needsReview}
                 />
               )}
-              <SubmissionList title="Latest submissions" submissions={latest} />
+              <SubmissionList title="Latest attempts" submissions={latest} />
             </aside>
           </div>
         </>
@@ -80,21 +80,21 @@ function Stats({
   const published = exams.filter((exam) => exam.is_published).length;
   const graded = submissions.filter(({ status }) => status === "graded").length;
   const stats = [
-    { label: "Exams", value: exams.length, note: `${published} published` },
+    { label: "Assessments", value: exams.length, note: `${published} published` },
     {
-      label: "Submissions",
+      label: "Attempts",
       value: submissions.length,
-      note: `${graded} graded`,
+      note: `${graded} scored`,
     },
     {
       label: "Average score",
       value: averageScore === null ? "–" : `${averageScore}%`,
-      note: averageScore === null ? "No results yet" : "Across graded submissions",
+      note: averageScore === null ? "No results yet" : "Across scored attempts",
     },
     {
       label: "Needs review",
       value: needsReview,
-      note: needsReview > 0 ? "AI could not finish grading" : "All caught up",
+      note: needsReview > 0 ? "AI could not finish scoring" : "All caught up",
     },
   ];
   return <StatTiles stats={stats} />;
@@ -122,7 +122,7 @@ function SubmissionList({
               >
                 <div className="min-w-0">
                   <Link
-                    href={`/teacher/submissions/${submission.id}`}
+                    href={`/creator/attempts/${submission.id}`}
                     className="font-medium break-words after:absolute after:inset-0"
                   >
                     {submission.student_name}

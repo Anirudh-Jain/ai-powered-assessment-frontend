@@ -19,11 +19,11 @@ import { load, requireRole } from "@/lib/dal";
 import { count } from "@/lib/format";
 import type { Exam, Question, SubmissionSummary } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Manage exam" };
+export const metadata: Metadata = { title: "Manage assessment" };
 
 export default async function ManageExamPage({
   params,
-}: PageProps<"/teacher/exams/[id]">) {
+}: PageProps<"/creator/assessments/[id]">) {
   await requireRole("teacher");
   const { id } = await params;
   const [exam, questions, submissions] = await Promise.all([
@@ -37,7 +37,7 @@ export default async function ManageExamPage({
     <>
       <PageHeader
         title={exam.title}
-        back={{ href: "/teacher", label: "Dashboard" }}
+        back={{ href: "/creator", label: "Dashboard" }}
         description={
           <>
             <Badge tone={draft ? "slate" : "green"}>
@@ -45,8 +45,9 @@ export default async function ManageExamPage({
             </Badge>{" "}
             <span className="ml-2 text-sm">
               {count(exam.question_count, "question")} ·{" "}
-              {count(exam.total_marks, "mark")} ·{" "}
-              {exam.duration_minutes} min · pass mark {exam.pass_percentage}%
+              {count(exam.total_marks, "point")} ·{" "}
+              {exam.duration_minutes} min · passing score{" "}
+              {exam.pass_percentage}%
             </span>
           </>
         }
@@ -55,7 +56,7 @@ export default async function ManageExamPage({
           <ActionButton
             action={setPublished.bind(null, id, true)}
             label="Publish"
-            confirm="Publish this exam? Students will be able to start it."
+            confirm="Publish this assessment? Participants will be able to start it."
           />
         )}
         {!draft && submissions.length === 0 && (
@@ -69,7 +70,7 @@ export default async function ManageExamPage({
           <ActionButton
             action={deleteExam.bind(null, id)}
             label="Delete"
-            confirm="Delete this exam and its questions? This cannot be undone."
+            confirm="Delete this assessment and its questions? This cannot be undone."
             variant="danger"
           />
         )}
@@ -78,10 +79,10 @@ export default async function ManageExamPage({
       {!draft && (
         <section className="mb-10">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold">Submissions</h2>
+            <h2 className="text-xl font-semibold">Attempts</h2>
             {submissions.some(({ status }) => status === "graded") && (
               <ButtonLink
-                href={`/teacher/exams/${id}/results`}
+                href={`/creator/assessments/${id}/results`}
                 variant="secondary"
               >
                 View results
@@ -100,8 +101,8 @@ export default async function ManageExamPage({
         <section>
           <h2 className="text-xl font-semibold">Questions</h2>
           <p className="mt-1 mb-4 text-sm text-slate-600">
-            Students see these grouped by marks, lowest first, and shuffled for
-            each student.
+            Participants see these grouped by points, lowest first, and shuffled
+            for each person.
           </p>
           <div className="space-y-4">
             {questions.length === 0 && (
@@ -130,7 +131,7 @@ export default async function ManageExamPage({
             <Card>
               <details>
                 <summary className="cursor-pointer text-lg font-semibold">
-                  Exam details
+                  Assessment details
                 </summary>
                 <div className="mt-4">
                   <ExamForm action={updateExam.bind(null, id)} exam={exam} />
@@ -150,18 +151,20 @@ function SubmissionTable({
   submissions: SubmissionSummary[];
 }) {
   if (submissions.length === 0) {
-    return <EmptyState title="Nobody has started this exam yet" />;
+    return <EmptyState title="Nobody has started this assessment yet" />;
   }
   return (
     <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-slate-200 text-slate-500">
           <tr>
-            {["Student", "Started", "Status", "Score", "Result"].map((name) => (
-              <th key={name} scope="col" className="px-5 py-3 font-medium">
-                {name}
-              </th>
-            ))}
+            {["Participant", "Started", "Status", "Score", "Result"].map(
+              (name) => (
+                <th key={name} scope="col" className="px-5 py-3 font-medium">
+                  {name}
+                </th>
+              ),
+            )}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -169,7 +172,7 @@ function SubmissionTable({
             <tr key={submission.id}>
               <td className="px-5 py-3">
                 <Link
-                  href={`/teacher/submissions/${submission.id}`}
+                  href={`/creator/attempts/${submission.id}`}
                   className="font-medium text-indigo-700 hover:underline"
                 >
                   {submission.student_name}

@@ -13,7 +13,7 @@ const FILTERS = {
 };
 type Filter = keyof typeof FILTERS;
 
-/** The teacher's exams, with search and a status filter. */
+/** The creator's assessments, with search and a status filter. */
 export function ExamList({ exams }: { exams: Exam[] }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -27,8 +27,8 @@ export function ExamList({ exams }: { exams: Exam[] }) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <input
           type="search"
-          aria-label="Search exams"
-          placeholder="Search exams"
+          aria-label="Search assessments"
+          placeholder="Search assessments"
           className={`${inputClass} sm:max-w-60`}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -54,12 +54,12 @@ export function ExamList({ exams }: { exams: Exam[] }) {
           ))}
         </div>
         <p aria-live="polite" className="sr-only">
-          {count(visible.length, "exam")} shown
+          {count(visible.length, "assessment")} shown
         </p>
       </div>
 
       {visible.length === 0 && (
-        <EmptyState title="No exams match">
+        <EmptyState title="No assessments match">
           Try a different search or filter.
         </EmptyState>
       )}
@@ -70,7 +70,7 @@ export function ExamList({ exams }: { exams: Exam[] }) {
               <div className="flex items-start justify-between gap-3">
                 <h3 className="min-w-0 text-lg font-semibold break-words">
                   <Link
-                    href={`/teacher/exams/${exam.id}`}
+                    href={`/creator/assessments/${exam.id}`}
                     className="after:absolute after:inset-0"
                   >
                     {exam.title}
@@ -82,8 +82,8 @@ export function ExamList({ exams }: { exams: Exam[] }) {
               </div>
               <p className="mt-2 text-sm text-slate-600">
                 {count(exam.question_count, "question")} ·{" "}
-                {count(exam.total_marks, "mark")} · {exam.duration_minutes} min
-                · {count(exam.submission_count ?? 0, "submission")}
+                {count(exam.total_marks, "point")} · {exam.duration_minutes} min
+                · {count(exam.submission_count ?? 0, "attempt")}
               </p>
             </Card>
           </li>

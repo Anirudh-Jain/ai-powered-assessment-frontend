@@ -7,8 +7,8 @@ import { register } from "@/lib/actions";
 export const metadata: Metadata = { title: "Create an account" };
 
 const roles = [
-  { value: "student", label: "Student" },
-  { value: "teacher", label: "Teacher" },
+  { value: "teacher", label: "Create assessments" },
+  { value: "student", label: "Take assessments" },
 ];
 
 export default function RegisterPage() {
@@ -23,7 +23,7 @@ export default function RegisterPage() {
       >
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-slate-700">
-            I am a
+            I want to
           </legend>
           <div className="grid grid-cols-2 gap-3">
             {roles.map(({ value, label }) => (

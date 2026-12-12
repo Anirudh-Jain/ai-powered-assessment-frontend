@@ -6,6 +6,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { api, ApiError, path } from "./api";
+import { ROLES } from "./roles";
 import {
   clearSession,
   saveDemoSession,
@@ -66,7 +67,7 @@ export async function login(
   );
   if (result.error !== undefined) return { error: result.error };
   await saveSession(result.data.access_token);
-  redirect(`/${result.data.user.role}`);
+  redirect(ROLES[result.data.user.role].home);
 }
 
 export async function register(
@@ -84,7 +85,7 @@ export async function register(
   );
   if (result.error !== undefined) return { error: result.error };
   await saveSession(result.data.access_token);
-  redirect(`/${result.data.user.role}`);
+  redirect(ROLES[result.data.user.role].home);
 }
 
 export async function startDemo(role: Role): Promise<ActionState> {
@@ -94,12 +95,12 @@ export async function startDemo(role: Role): Promise<ActionState> {
   if (result.error !== undefined) return { error: result.error };
   const chosen = role === "student" ? "student" : "teacher";
   await saveDemoSession(result.data, chosen);
-  redirect(`/${chosen}`);
+  redirect(ROLES[chosen].home);
 }
 
 export async function switchDemoRole(to: Role) {
   const switched = await swapDemoSession();
-  redirect(switched ? (to === "student" ? "/student" : "/teacher") : "/login");
+  redirect(switched ? ROLES[to === "student" ? to : "teacher"].home : "/login");
 }
 
 export async function logout() {
@@ -126,7 +127,7 @@ export async function createExam(
     api<Exam>("/exams", { method: "POST", body: examBody(form) }),
   );
   if (result.error !== undefined) return { error: result.error };
-  redirect(`/teacher/exams/${result.data.id}`);
+  redirect(`/creator/assessments/${result.data.id}`);
 }
 
 export async function updateExam(
@@ -143,7 +144,7 @@ export async function deleteExam(id: string): Promise<ActionState> {
     api(path`/exams/${id}`, { method: "DELETE" }),
   );
   if (result.error !== undefined) return { error: result.error };
-  redirect("/teacher");
+  redirect(ROLES.teacher.home);
 }
 
 export async function setPublished(
@@ -216,7 +217,7 @@ export async function startExam(examId: string): Promise<ActionState> {
     api<Submission>(path`/exams/${examId}/start`, { method: "POST" }),
   );
   if (result.error !== undefined) return { error: result.error };
-  redirect(`/student/submissions/${result.data.id}`);
+  redirect(`/participant/attempts/${result.data.id}`);
 }
 
 export async function saveAnswers(
