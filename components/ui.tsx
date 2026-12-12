@@ -157,6 +157,27 @@ export function PageHeader({
   );
 }
 
+export function StatTiles({
+  stats,
+}: {
+  stats: { label: string; value: ReactNode; note?: string }[];
+}) {
+  return (
+    <dl className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {stats.map(({ label, value, note }) => (
+        <div
+          key={label}
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
+          <dt className="text-sm text-slate-600">{label}</dt>
+          <dd className="mt-1 text-3xl font-semibold">{value}</dd>
+          {note && <dd className="mt-1 text-xs text-slate-500">{note}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function EmptyState({
   title,
   children,

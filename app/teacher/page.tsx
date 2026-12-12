@@ -6,9 +6,11 @@ import {
   Card,
   EmptyState,
   PageHeader,
+  StatTiles,
   StatusBadge,
 } from "@/components/ui";
 import { load, requireRole } from "@/lib/dal";
+import { average, scorePercentages } from "@/lib/scores";
 import type { Exam, SubmissionSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -65,15 +67,6 @@ export default async function TeacherPage() {
   );
 }
 
-/** The mean percentage over graded submissions, or null if there are none. */
-function averageScore(submissions: SubmissionSummary[]) {
-  const scores = submissions.flatMap(({ final_score, total_marks }) =>
-    final_score === null ? [] : [(final_score / total_marks) * 100],
-  );
-  if (scores.length === 0) return null;
-  return Math.round(scores.reduce((sum, score) => sum + score) / scores.length);
-}
-
 function Stats({
   exams,
   submissions,
@@ -83,7 +76,7 @@ function Stats({
   submissions: SubmissionSummary[];
   needsReview: number;
 }) {
-  const average = averageScore(submissions);
+  const averageScore = average(scorePercentages(submissions));
   const published = exams.filter((exam) => exam.is_published).length;
   const graded = submissions.filter(({ status }) => status === "graded").length;
   const stats = [
@@ -95,8 +88,8 @@ function Stats({
     },
     {
       label: "Average score",
-      value: average === null ? "–" : `${average}%`,
-      note: average === null ? "No results yet" : "Across graded submissions",
+      value: averageScore === null ? "–" : `${averageScore}%`,
+      note: averageScore === null ? "No results yet" : "Across graded submissions",
     },
     {
       label: "Needs review",
@@ -104,20 +97,7 @@ function Stats({
       note: needsReview > 0 ? "AI could not finish grading" : "All caught up",
     },
   ];
-  return (
-    <dl className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {stats.map(({ label, value, note }) => (
-        <div
-          key={label}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-        >
-          <dt className="text-sm text-slate-600">{label}</dt>
-          <dd className="mt-1 text-3xl font-semibold">{value}</dd>
-          <dd className="mt-1 text-xs text-slate-500">{note}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <StatTiles stats={stats} />;
 }
 
 function SubmissionList({

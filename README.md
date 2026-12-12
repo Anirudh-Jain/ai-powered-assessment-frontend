@@ -22,6 +22,8 @@ stack, and deployment steps.
 
 - **Dashboard:** totals, average score, exam search and filters, and submissions
   that need a teacher's review.
+- **Exam results:** average score, pass rate, score spread and the hardest
+  questions.
 - **Teachers:** create exams, generate or write questions, publish, review
   submissions, change marks, and retry failed grading.
 - **Students:** timed exams with autosave and automatic submission, then results

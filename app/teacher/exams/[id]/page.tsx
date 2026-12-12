@@ -7,6 +7,7 @@ import { LocalTime } from "@/components/local-time";
 import { AddQuestion, QuestionCard } from "@/components/question-editor";
 import {
   Badge,
+  ButtonLink,
   Card,
   EmptyState,
   PageHeader,
@@ -76,7 +77,17 @@ export default async function ManageExamPage({
 
       {!draft && (
         <section className="mb-10">
-          <h2 className="mb-4 text-xl font-semibold">Submissions</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold">Submissions</h2>
+            {submissions.some(({ status }) => status === "graded") && (
+              <ButtonLink
+                href={`/teacher/exams/${id}/results`}
+                variant="secondary"
+              >
+                View results
+              </ButtonLink>
+            )}
+          </div>
           <SubmissionTable submissions={submissions} />
         </section>
       )}
