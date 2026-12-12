@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Assessment: Web App
 
-## Getting Started
+Teachers draft exam questions with AI, students take timed exams, and written
+answers are graded automatically with feedback.
 
-First, run the development server:
+| Generate questions | Take the exam | Get feedback |
+|---|---|---|
+| ![Teacher reviewing AI-generated questions](docs/teacher-generate.jpg) | ![Student taking a timed exam](docs/student-exam.jpg) | ![Graded result with score and feedback](docs/student-result.jpg) |
 
-```bash
+**Stack:** Next.js 16 (App Router, Server Components, Server Actions), React 19,
+TypeScript, Tailwind CSS 4
+
+The API lives in a separate repository,
+[ai-powered-assessment-backend](https://github.com/Anirudh-Jain/ai-powered-assessment-backend),
+which also has the architecture overview, a Docker Compose setup for the full
+stack, and deployment steps.
+
+## Features
+
+- **Teachers:** create exams, generate or write questions, publish, review
+  submissions, change marks, and retry failed grading.
+- **Students:** timed exams with autosave and automatic submission, then results
+  with a score and feedback on every question.
+- **One-click demo:** a private workspace with no sign-up, where visitors can
+  switch between the teacher and student views.
+
+## Design notes
+
+- The browser never talks to the API. Server Components and Server Actions call it
+  with a token kept in an `httpOnly` cookie, so page scripts cannot read it.
+- `lib/dal.ts` checks the signed-in user on every protected page, and the API
+  authorizes every request again.
+
+## Run locally
+
+Start the [backend](https://github.com/Anirudh-Jain/ai-powered-assessment-backend)
+first, then:
+
+```powershell
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The app expects the API at `http://localhost:8000`; to
+change that, copy `.env.example` to `.env.local` and set `BACKEND_URL`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Import the repository on [Vercel](https://vercel.com) and set `BACKEND_URL` to the
+deployed API's URL.
