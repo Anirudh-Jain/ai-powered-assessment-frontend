@@ -23,7 +23,8 @@ stack, and deployment steps.
 - **Teachers:** create exams, generate or write questions, publish, review
   submissions, change marks, and retry failed grading.
 - **Students:** timed exams with autosave and automatic submission, then results
-  with a score and feedback on every question.
+  with a score and feedback on every question. Questions are grouped by marks and
+  shuffled for each student.
 - **One-click demo:** a private workspace with no sign-up, where visitors can
   switch between the teacher and student views.
 
