@@ -8,7 +8,7 @@ when idle, so the first visit can take about a minute.
 
 | Generate questions | Take the exam | Get feedback |
 |---|---|---|
-| ![Teacher reviewing AI-generated questions](docs/teacher-generate.jpg) | ![Student taking a timed exam](docs/student-exam.jpg) | ![Graded result with score and feedback](docs/student-result.jpg) |
+| ![Form for generating questions with AI](public/screenshots/questions.png) | ![Student taking a timed exam](public/screenshots/exam.png) | ![Graded answer with marks and feedback](public/screenshots/result.png) |
 
 **Stack:** Next.js 16 (App Router, Server Components, Server Actions), React 19,
 TypeScript, Tailwind CSS 4
@@ -20,6 +20,8 @@ stack, and deployment steps.
 
 ## Features
 
+- **Dashboard:** totals, average score, exam search and filters, and submissions
+  that need a teacher's review.
 - **Teachers:** create exams, generate or write questions, publish, review
   submissions, change marks, and retry failed grading.
 - **Students:** timed exams with autosave and automatic submission, then results

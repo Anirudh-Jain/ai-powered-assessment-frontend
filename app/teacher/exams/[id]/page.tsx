@@ -36,7 +36,7 @@ export default async function ManageExamPage({
     <>
       <PageHeader
         title={exam.title}
-        back={{ href: "/teacher", label: "Your exams" }}
+        back={{ href: "/teacher", label: "Dashboard" }}
         description={
           <>
             <Badge tone={draft ? "slate" : "green"}>

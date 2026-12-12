@@ -1,61 +1,148 @@
+import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 import { DemoButtons } from "@/components/demo-buttons";
 import { ButtonLink } from "@/components/ui";
+import dashboard from "@/public/screenshots/dashboard.png";
+import exam from "@/public/screenshots/exam.png";
+import questions from "@/public/screenshots/questions.png";
+import result from "@/public/screenshots/result.png";
 
-const features = [
+const steps = [
   {
-    title: "Generate questions",
-    text: "Pick a topic and difficulty. AI drafts the questions, and you review and edit them before publishing.",
+    title: "Draft questions with AI",
+    text: "Pick a topic, difficulty and question type. AI writes the questions and answer key, and you edit anything before publishing.",
+    image: questions,
+    alt: "Form for generating questions from a topic, type and difficulty",
   },
   {
     title: "Run timed exams",
-    text: "Answers save as students type, and the server enforces the time limit.",
+    text: "Answers save as students type, the server enforces the time limit, and questions are shuffled for each student.",
+    image: exam,
+    alt: "Student answering a timed exam with questions grouped by marks",
   },
   {
     title: "Grade automatically",
     text: "Choices are marked instantly. AI grades written answers with feedback, and teachers can change any mark.",
+    image: result,
+    alt: "Graded exam with a score and feedback on each answer",
+  },
+];
+
+const stack = ["Next.js", "FastAPI", "PostgreSQL", "Groq", "Docker"];
+
+const repositories = [
+  {
+    label: "Web app code",
+    href: "https://github.com/Anirudh-Jain/ai-powered-assessment-frontend",
+  },
+  {
+    label: "API code",
+    href: "https://github.com/Anirudh-Jain/ai-powered-assessment-backend",
   },
 ];
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
-      <div className="w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12">
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.2em] text-indigo-600">
-          AI Powered Assessment
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Assess faster. Grade smarter.
-        </h1>
-        <p className="mt-4 max-w-xl text-lg text-slate-600">
-          An AI-driven platform for creating exams, evaluating submissions, and
-          tracking performance.
-        </p>
+    <>
+      <header className="border-b border-slate-200 bg-white">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+          <Link href="/" className="font-semibold">
+            AI Assessment
+          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/login"
+              className="text-sm font-medium text-slate-700 hover:underline"
+            >
+              Log in
+            </Link>
+            <ButtonLink href="/register" variant="secondary">
+              Create account
+            </ButtonLink>
+          </div>
+        </nav>
+      </header>
 
-        <div className="mt-8 flex flex-wrap gap-4">
-          <ButtonLink href="/student">Student Portal</ButtonLink>
-          <ButtonLink href="/teacher" variant="secondary">
-            Teacher Dashboard
-          </ButtonLink>
+      <main className="flex-1">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+              Assess faster. Grade smarter.
+            </h1>
+            <p className="mt-5 mb-8 max-w-xl text-lg text-slate-600">
+              Create exams with AI-written questions, run them against the clock,
+              and get every answer graded automatically, with feedback.
+            </p>
+            <DemoButtons />
+            <p className="mt-4 max-w-md text-sm text-slate-600">
+              No sign-up needed. You get a private workspace with a sample exam,
+              and can switch between teacher and student at any time.
+            </p>
+          </div>
+          <Screenshot
+            image={dashboard}
+            alt="Teacher dashboard with totals, exams and latest submissions"
+            sizes="(min-width: 1024px) 36rem, 100vw"
+            preload
+          />
         </div>
 
-        <div className="mt-10 rounded-xl bg-indigo-50 p-6">
-          <h2 className="font-semibold">Just looking around?</h2>
-          <p className="mt-1 mb-4 text-sm text-slate-600">
-            Get a private demo workspace with a sample exam. No sign-up needed,
-            and you can switch between teacher and student at any time.
-          </p>
-          <DemoButtons />
-        </div>
+        <section className="border-y border-slate-200 bg-white">
+          <div className="mx-auto max-w-6xl px-6 py-16">
+            <h2 className="text-3xl font-bold tracking-tight">How it works</h2>
+            <ol className="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-8">
+              {steps.map((step, index) => (
+                <li key={step.title}>
+                  <Screenshot
+                    image={step.image}
+                    alt={step.alt}
+                    sizes="(min-width: 1024px) 24rem, 100vw"
+                  />
+                  <h3 className="mt-5 text-lg font-semibold">
+                    {index + 1}. {step.title}
+                  </h3>
+                  <p className="mt-2 text-slate-600">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      </main>
 
-        <ul className="mt-10 grid gap-6 sm:grid-cols-3">
-          {features.map((feature) => (
-            <li key={feature.title}>
-              <h2 className="font-semibold">{feature.title}</h2>
-              <p className="mt-1 text-sm text-slate-600">{feature.text}</p>
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-slate-600">
+        <p>Built with {stack.join(", ")}</p>
+        <ul className="flex flex-wrap gap-6">
+          {repositories.map(({ label, href }) => (
+            <li key={href}>
+              <a href={href} className="text-indigo-700 hover:underline">
+                {label}
+              </a>
             </li>
           ))}
         </ul>
-      </div>
-    </main>
+      </footer>
+    </>
+  );
+}
+
+function Screenshot({
+  image,
+  alt,
+  sizes,
+  preload,
+}: {
+  image: StaticImageData;
+  alt: string;
+  sizes: string;
+  preload?: boolean;
+}) {
+  return (
+    <Image
+      src={image}
+      alt={alt}
+      sizes={sizes}
+      preload={preload}
+      className="h-auto w-full rounded-xl border border-slate-200 shadow-lg shadow-slate-900/5"
+    />
   );
 }
