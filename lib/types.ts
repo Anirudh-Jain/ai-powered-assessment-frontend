@@ -52,6 +52,14 @@ export type Question = {
   marks: number;
 };
 
+export type QuestionStats = {
+  question_id: string;
+  question_text: string;
+  question_type: QuestionType;
+  marks: number;
+  average_marks: number;
+};
+
 export type SubmissionSummary = {
   id: string;
   exam_id: string;
