@@ -11,6 +11,7 @@ import {
 } from "react";
 import { saveAnswers, submitExam } from "@/lib/actions";
 import { count } from "@/lib/format";
+import { formatSelection, parseSelection } from "@/lib/selection";
 import type { Submission, SubmissionItem } from "@/lib/types";
 import { useConfirm } from "./confirm-dialog";
 import { MarkSections } from "./mark-sections";
@@ -322,12 +323,30 @@ function QuestionInput({
       </span>
     </>
   );
+  const several = item.question_type === "multiple_select";
+  const chosen = several ? parseSelection(value) : [value];
+  function choose(option: string) {
+    if (!several) return onChange(option);
+    onChange(
+      formatSelection(
+        chosen.includes(option)
+          ? chosen.filter((other) => other !== option)
+          : [...chosen, option],
+      ),
+    );
+  }
   const headingClass = "font-medium break-words whitespace-pre-line";
   return (
     <Card id={`question-${number}`} className="scroll-mt-32" onFocus={onEnter}>
       {item.options ? (
         <fieldset>
           <legend className={headingClass}>{heading}</legend>
+          {several && (
+            <p className="mt-2 text-sm text-muted">
+              Select all that apply. Each wrong option cancels out a correct
+              one.
+            </p>
+          )}
           <div className="mt-4 space-y-2">
             {item.options.map((option) => (
               <label
@@ -335,10 +354,10 @@ function QuestionInput({
                 className="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-4 py-2.5 text-sm hover:bg-subtle has-checked:border-brand-line has-checked:bg-brand-soft"
               >
                 <input
-                  type="radio"
+                  type={several ? "checkbox" : "radio"}
                   name={item.question_id}
-                  checked={value === option}
-                  onChange={() => onChange(option)}
+                  checked={chosen.includes(option)}
+                  onChange={() => choose(option)}
                 />
                 <span className="min-w-0 break-words">{option}</span>
               </label>

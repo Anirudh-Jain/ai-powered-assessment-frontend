@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { readableAnswer } from "@/lib/selection";
 import type { SubmissionItem } from "@/lib/types";
 import { Badge, Card } from "./ui";
 
@@ -12,6 +13,9 @@ export function AnswerReview({
   number: number;
   children?: ReactNode;
 }) {
+  const type = item.question_type;
+  const correctLabel =
+    type === "multiple_select" ? "Correct answers" : "Correct answer";
   return (
     <Card>
       <div className="flex items-start justify-between gap-4">
@@ -25,11 +29,13 @@ export function AnswerReview({
       </div>
       <dl className="mt-4 space-y-3 text-sm">
         <Entry label="Answer">
-          {item.answer || <em className="text-faint">No answer</em>}
+          {readableAnswer(type, item.answer) || (
+            <em className="text-faint">No answer</em>
+          )}
         </Entry>
         {item.correct_answer !== null && (
-          <Entry label={item.options ? "Correct answer" : "Model answer"}>
-            {item.correct_answer}
+          <Entry label={item.options ? correctLabel : "Model answer"}>
+            {readableAnswer(type, item.correct_answer)}
           </Entry>
         )}
         {item.feedback && <Entry label="Feedback">{item.feedback}</Entry>}
@@ -66,9 +72,7 @@ export function ScoreSummary({
         <p className="text-sm text-muted">Final score</p>
         <p className="text-3xl font-bold">
           {score} / {total}{" "}
-          <span className="text-lg font-medium text-faint">
-            ({percent}%)
-          </span>
+          <span className="text-lg font-medium text-faint">({percent}%)</span>
         </p>
       </div>
       <div className="text-right">

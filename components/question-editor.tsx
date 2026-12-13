@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { deleteQuestion, saveQuestion } from "@/lib/actions";
 import { count } from "@/lib/format";
+import { formatSelection, parseSelection } from "@/lib/selection";
 import {
   QUESTION_TYPES,
   type Citation as CitationData,
@@ -10,14 +11,15 @@ import {
   type QuestionType,
 } from "@/lib/types";
 import { ActionButton } from "./forms";
-import {
-  Badge,
-  buttonClass,
-  Card,
-  Field,
-  FormMessage,
-  inputClass,
-} from "./ui";
+import { Badge, buttonClass, Card, Field, FormMessage, inputClass } from "./ui";
+
+const MAX_OPTIONS = 10;
+
+function correctOptions(question: Question) {
+  return question.question_type === "multiple_select"
+    ? parseSelection(question.correct_answer)
+    : [question.correct_answer];
+}
 
 export function QuestionCard({
   examId,
@@ -42,15 +44,14 @@ export function QuestionCard({
       </Card>
     );
   }
+  const correct = correctOptions(question);
   return (
     <Card>
       <div className="flex items-start justify-between gap-4">
         <h3 className="min-w-0 font-medium break-words whitespace-pre-line">
           {number}. {question.question_text}
         </h3>
-        <Badge>
-          {count(question.marks, "point")}
-        </Badge>
+        <Badge>{count(question.marks, "point")}</Badge>
       </div>
       {question.options ? (
         <ul className="mt-3 space-y-1 text-sm">
@@ -58,13 +59,13 @@ export function QuestionCard({
             <li
               key={option}
               className={
-                option === question.correct_answer
+                correct.includes(option)
                   ? "font-medium text-success"
                   : "text-muted"
               }
             >
               {option}
-              {option === question.correct_answer && " ✓ (correct)"}
+              {correct.includes(option) && " ✓ (correct)"}
             </li>
           ))}
         </ul>
@@ -160,13 +161,18 @@ function QuestionForm({
   const [text, setText] = useState(question?.question_text ?? "");
   const [marks, setMarks] = useState(String(question?.marks ?? 1));
   const [options, setOptions] = useState(
-    question?.question_type === "multiple_choice" && question.options
+    question?.options && question.question_type !== "true_false"
       ? question.options
       : ["", "", "", ""],
   );
-  const [correctIndex, setCorrectIndex] = useState(
-    Math.max(0, question?.options?.indexOf(question.correct_answer ?? "") ?? 0),
-  );
+  // Positions rather than texts, because the texts change while typing.
+  const [correct, setCorrect] = useState(() => {
+    if (!question?.options) return [0];
+    const marked = correctOptions(question);
+    return question.options.flatMap((option, index) =>
+      marked.includes(option) ? [index] : [],
+    );
+  });
   const [reference, setReference] = useState(
     question && !question.options ? (question.correct_answer ?? "") : "",
   );
@@ -176,22 +182,31 @@ function QuestionForm({
   const choices =
     type === "true_false"
       ? ["True", "False"]
-      : type === "multiple_choice"
+      : type === "multiple_choice" || type === "multiple_select"
         ? options
         : null;
+  const several = type === "multiple_select";
 
   function save() {
-    const correct = choices ? (choices[correctIndex] ?? "").trim() : reference;
-    if (!correct) {
-      setError("Fill in the option marked as correct.");
-      return;
+    let answer = reference;
+    if (choices) {
+      const marked = correct.map((index) => choices[index].trim());
+      if (marked.length === 0) {
+        setError("Mark at least one option as correct.");
+        return;
+      }
+      if (marked.includes("")) {
+        setError("Fill in every option marked as correct.");
+        return;
+      }
+      answer = several ? formatSelection(marked) : marked[0];
     }
     startTransition(async () => {
       const result = await saveQuestion(examId, question?.id ?? null, {
         question_text: text,
         question_type: type,
         options: choices && choices.map((o) => o.trim()).filter(Boolean),
-        correct_answer: correct,
+        correct_answer: answer,
         marks: Number(marks),
       });
       if (result.error) setError(result.error);
@@ -214,8 +229,12 @@ function QuestionForm({
             className={inputClass}
             value={type}
             onChange={(event) => {
-              setType(event.target.value as QuestionType);
-              setCorrectIndex(0);
+              const next = event.target.value as QuestionType;
+              setType(next);
+              // Going to several correct options keeps the one already marked.
+              if (type !== "multiple_choice" || next !== "multiple_select") {
+                setCorrect([0]);
+              }
             }}
           >
             {Object.entries(QUESTION_TYPES).map(([value, label]) => (
@@ -250,17 +269,24 @@ function QuestionForm({
       {choices ? (
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-soft">
-            Options (select the correct one)
+            {several
+              ? "Options (tick every correct one)"
+              : "Options (select the correct one)"}
           </legend>
           <div className="space-y-2">
             {choices.map((option, index) => (
               <div key={index} className="flex items-center gap-3">
                 <input
-                  type="radio"
+                  type={several ? "checkbox" : "radio"}
                   name="correct"
                   aria-label={`Option ${index + 1} is correct`}
-                  checked={correctIndex === index}
-                  onChange={() => setCorrectIndex(index)}
+                  checked={correct.includes(index)}
+                  onChange={() => {
+                    if (!several) setCorrect([index]);
+                    else if (correct.includes(index))
+                      setCorrect(correct.filter((other) => other !== index));
+                    else setCorrect([...correct, index]);
+                  }}
                 />
                 {type === "true_false" ? (
                   <span className="text-sm">{option}</span>
@@ -282,6 +308,15 @@ function QuestionForm({
               </div>
             ))}
           </div>
+          {type !== "true_false" && options.length < MAX_OPTIONS && (
+            <button
+              type="button"
+              className="mt-2 text-sm text-brand hover:underline"
+              onClick={() => setOptions([...options, ""])}
+            >
+              Add an option
+            </button>
+          )}
         </fieldset>
       ) : (
         <Field
