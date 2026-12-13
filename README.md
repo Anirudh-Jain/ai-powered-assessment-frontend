@@ -40,7 +40,21 @@ stack, and deployment steps.
 - **One-click demo:** a private workspace with no sign-up, where visitors can
   switch between the creator and participant views.
 
-## Design notes
+## Design
+
+```mermaid
+flowchart TB
+    B[Browser] -->|opens a page| X["<b>proxy.ts</b><br/>sends signed-out<br/>visitors to log in"]
+    B -->|submits a form| X
+    X --> P["<b>Pages</b><br/>Server Components"]
+    X --> S["<b>lib/actions.ts</b><br/>Server Actions"]
+    P --> L["<b>lib/dal.ts</b><br/>checks the role,<br/>loads data"]
+    L --> C["<b>lib/api.ts</b><br/>adds the token"]
+    S --> C
+    C -->|REST + JWT| A[API]
+    C -.->|reads| K["<b>lib/session.ts</b><br/>httpOnly cookie"]
+    S -.->|login, logout| K
+```
 
 - The browser never talks to the API. Server Components and Server Actions call it
   with a token kept in an `httpOnly` cookie, so page scripts cannot read it.
