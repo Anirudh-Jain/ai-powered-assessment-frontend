@@ -5,6 +5,7 @@ import { deleteQuestion, saveQuestion } from "@/lib/actions";
 import { count } from "@/lib/format";
 import {
   QUESTION_TYPES,
+  type Citation as CitationData,
   type Question,
   type QuestionType,
 } from "@/lib/types";
@@ -73,6 +74,7 @@ export function QuestionCard({
           {question.correct_answer}
         </p>
       )}
+      {question.citation && <Citation citation={question.citation} />}
       {editable && (
         <div className="mt-4 flex gap-3">
           <button
@@ -96,6 +98,30 @@ export function QuestionCard({
         </div>
       )}
     </Card>
+  );
+}
+
+function Citation({ citation }: { citation: CitationData }) {
+  return (
+    <details className="mt-3 text-sm">
+      <summary className="cursor-pointer break-words text-brand">
+        Source: {citation.title}
+        {citation.location && `, ${citation.location}`}
+      </summary>
+      <blockquote className="mt-2 border-l-2 border-line-strong pl-3 break-words whitespace-pre-line text-muted">
+        {citation.text}
+      </blockquote>
+      {citation.url && (
+        <a
+          href={citation.url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-block text-brand hover:underline"
+        >
+          Open the page
+        </a>
+      )}
+    </details>
   );
 }
 

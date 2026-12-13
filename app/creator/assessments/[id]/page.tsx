@@ -17,7 +17,7 @@ import { deleteExam, setPublished, updateExam } from "@/lib/actions";
 import { path } from "@/lib/api";
 import { load, requireRole } from "@/lib/dal";
 import { count } from "@/lib/format";
-import type { Exam, Question, SubmissionSummary } from "@/lib/types";
+import type { Exam, Question, Source, SubmissionSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Manage assessment" };
 
@@ -26,10 +26,11 @@ export default async function ManageExamPage({
 }: PageProps<"/creator/assessments/[id]">) {
   await requireRole("teacher");
   const { id } = await params;
-  const [exam, questions, submissions] = await Promise.all([
+  const [exam, questions, submissions, sources] = await Promise.all([
     load<Exam>(path`/exams/${id}`),
     load<Question[]>(path`/exams/${id}/questions`),
     load<SubmissionSummary[]>(path`/submissions?exam_id=${id}`),
+    load<Source[]>("/sources"),
   ]);
   const draft = !exam.is_published;
 
@@ -135,7 +136,7 @@ export default async function ManageExamPage({
           <aside className="space-y-6 max-lg:order-first">
             <Card>
               <h2 className="mb-4 text-lg font-semibold">Generate with AI</h2>
-              <GenerateForm examId={id} />
+              <GenerateForm examId={id} sources={sources} />
             </Card>
             <Card>
               <details>

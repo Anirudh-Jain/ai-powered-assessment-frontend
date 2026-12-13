@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   // Produces the self-contained server used by the Dockerfile.
   output: "standalone",
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // Fits a 4 MB source file. Vercel itself stops requests above 4.5 MB.
+      bodySizeLimit: "4.4mb",
+    },
+  },
   // Keeps links from before the addresses were renamed working.
   async redirects() {
     return [

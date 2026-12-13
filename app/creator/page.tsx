@@ -33,6 +33,9 @@ export default async function TeacherPage() {
   return (
     <>
       <PageHeader title="Dashboard" description={`Welcome, ${user.full_name}.`}>
+        <ButtonLink href="/creator/sources" variant="secondary">
+          Knowledge base
+        </ButtonLink>
         <ButtonLink href="/creator/assessments/new">New assessment</ButtonLink>
       </PageHeader>
       {exams.length === 0 ? (

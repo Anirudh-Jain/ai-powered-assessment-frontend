@@ -16,7 +16,7 @@ import result from "@/public/screenshots/result.png";
 const steps = [
   {
     title: "Draft questions with AI",
-    text: "Pick a topic, difficulty and question type. AI writes the questions and answer key, and you edit anything before publishing.",
+    text: "Pick a topic, or add your own documents and web pages. AI writes the questions and answer key, and you edit anything before publishing.",
     images: { light: questions, dark: questionsDark },
     alt: "Form for generating questions from a topic, type and difficulty",
   },
