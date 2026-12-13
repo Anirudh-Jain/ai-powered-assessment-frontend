@@ -13,10 +13,7 @@ export type AuthResponse = { access_token: string; user: User };
 export type DemoSession = Record<Role, AuthResponse>;
 
 export type SubmissionStatus =
-  | "in_progress"
-  | "grading"
-  | "graded"
-  | "grading_failed";
+  "in_progress" | "grading" | "graded" | "grading_failed";
 
 export type Exam = {
   id: string;
@@ -25,6 +22,8 @@ export type Exam = {
   duration_minutes: number;
   pass_percentage: number;
   is_published: boolean;
+  record_activity: boolean;
+  block_paste: boolean;
   created_at: string;
   teacher_name: string;
   question_count: number;
@@ -96,8 +95,21 @@ export type SubmissionItem = {
   feedback: string | null;
 };
 
+type Activity = {
+  kind: "away" | "paste";
+  /** Seconds away, or characters pasted. */
+  amount: number;
+  question_id: string | null;
+};
+export type ActivityReport = Activity & { id: string };
+export type ActivityEvent = Activity & { recorded_at: string };
+
 export type Submission = SubmissionSummary & {
   seconds_remaining: number | null;
+  record_activity: boolean;
+  block_paste: boolean;
+  /** Creators only, and only if the assessment records activity. */
+  activity: ActivityEvent[] | null;
   items: SubmissionItem[];
 };
 

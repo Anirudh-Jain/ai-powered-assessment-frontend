@@ -16,7 +16,8 @@ export default async function ExamIntroPage({
   await requireRole("student");
   const { id } = await params;
   const exam = await load<Exam>(path`/exams/${id}`);
-  if (exam.submission_id) redirect(`/participant/attempts/${exam.submission_id}`);
+  if (exam.submission_id)
+    redirect(`/participant/attempts/${exam.submission_id}`);
 
   return (
     <>
@@ -38,14 +39,27 @@ export default async function ExamIntroPage({
             even if you close the page.
           </li>
           <li>
-            Questions are grouped by points, lowest first, and shuffled for each
-            participant.
+            Questions are grouped by points, lowest first. Questions and options
+            are shuffled for each participant.
           </li>
           <li>You can take this assessment once.</li>
           <li>
             Answers save as you go and are submitted automatically when time
             runs out. Written answers are scored by AI.
           </li>
+          {exam.record_activity && (
+            <li>
+              <strong className="font-medium text-ink">
+                Your activity is recorded:
+              </strong>{" "}
+              when you leave the page and for how long, and when you paste long
+              text (its length, not its content). The creator sees this beside
+              your answers. It does not change your score by itself.
+            </li>
+          )}
+          {exam.block_paste && (
+            <li>You cannot paste text from elsewhere into your answers.</li>
+          )}
         </ul>
         <ActionButton
           action={startExam.bind(null, id)}

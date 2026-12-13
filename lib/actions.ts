@@ -15,6 +15,7 @@ import {
 } from "./session";
 import type {
   ActionState,
+  ActivityReport,
   Answer,
   AuthResponse,
   DemoSession,
@@ -118,6 +119,8 @@ function examBody(form: FormData) {
     description: text(form, "description"),
     duration_minutes: number(form, "duration_minutes"),
     pass_percentage: number(form, "pass_percentage"),
+    record_activity: form.has("record_activity"),
+    block_paste: form.has("block_paste"),
   };
 }
 
@@ -267,11 +270,12 @@ export async function startExam(examId: string): Promise<ActionState> {
 export async function saveAnswers(
   submissionId: string,
   answers: Answer[],
+  activity: ActivityReport[],
 ): Promise<ActionState> {
   const result = await attempt(() =>
     api(path`/submissions/${submissionId}/answers`, {
       method: "PUT",
-      body: { answers },
+      body: { answers, activity },
     }),
   );
   return { error: result.error };
@@ -280,9 +284,10 @@ export async function saveAnswers(
 export async function submitExam(
   submissionId: string,
   answers: Answer[],
+  activity: ActivityReport[],
 ): Promise<ActionState> {
   const url = path`/submissions/${submissionId}/submit`;
-  return change(url, { method: "POST", body: { answers } });
+  return change(url, { method: "POST", body: { answers, activity } });
 }
 
 export async function regrade(submissionId: string): Promise<ActionState> {
