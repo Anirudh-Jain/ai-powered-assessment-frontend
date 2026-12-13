@@ -39,11 +39,11 @@ const stack = ["Next.js", "FastAPI", "PostgreSQL", "Groq", "Docker"];
 const repositories = [
   {
     label: "Web app code",
-    href: "https://github.com/Anirudh-Jain/assenzo-frontend",
+    href: "https://github.com/Anirudh-Jain/assenzo-web",
   },
   {
     label: "API code",
-    href: "https://github.com/Anirudh-Jain/assenzo-backend",
+    href: "https://github.com/Anirudh-Jain/assenzo-api",
   },
 ];
 
