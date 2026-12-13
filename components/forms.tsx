@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { ActionState } from "@/lib/types";
+import { useConfirm, type Confirmation } from "./confirm-dialog";
 import { buttonClass, FormMessage, type ButtonVariant } from "./ui";
 
 /** A form bound to a Server Action, with pending and result messages. */
@@ -42,7 +43,7 @@ export function ActionForm({
         {pending ? pendingLabel : submitLabel}
       </button>
       {pending && pendingHint && (
-        <p className="text-sm text-slate-500">{pendingHint}</p>
+        <p className="text-sm text-faint">{pendingHint}</p>
       )}
     </form>
   );
@@ -53,15 +54,16 @@ export function ActionButton({
   action,
   label,
   pendingLabel = "Working…",
-  confirm,
+  confirmation,
   variant,
 }: {
   action: () => Promise<ActionState | void>;
   label: string;
   pendingLabel?: string;
-  confirm?: string;
+  confirmation?: Confirmation;
   variant?: ButtonVariant;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [pending, run] = useTransition();
   const [error, setError] = useState<string>();
   return (
@@ -70,8 +72,8 @@ export function ActionButton({
         type="button"
         className={buttonClass(variant)}
         disabled={pending}
-        onClick={() => {
-          if (confirm && !window.confirm(confirm)) return;
+        onClick={async () => {
+          if (confirmation && !(await confirm(confirmation))) return;
           setError(undefined);
           run(async () => {
             const result = await action();
@@ -82,10 +84,11 @@ export function ActionButton({
         {pending ? pendingLabel : label}
       </button>
       {error && (
-        <p role="alert" className="mt-2 max-w-xs text-sm text-red-700">
+        <p role="alert" className="mt-2 max-w-xs text-sm text-danger">
           {error}
         </p>
       )}
+      {confirmation && dialog}
     </div>
   );
 }

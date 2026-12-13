@@ -35,13 +35,13 @@ export default function LoginPage() {
           />
         </Field>
       </ActionForm>
-      <p className="mt-6 text-sm text-slate-600">
+      <p className="mt-6 text-sm text-muted">
         New here?{" "}
-        <Link href="/register" className="text-indigo-700 hover:underline">
+        <Link href="/register" className="text-brand hover:underline">
           Create an account
         </Link>{" "}
         or{" "}
-        <Link href="/" className="text-indigo-700 hover:underline">
+        <Link href="/" className="text-brand hover:underline">
           try the demo
         </Link>
         .

@@ -24,9 +24,9 @@ export function MarkSections<T extends { marks: number }>({
       {[...sections].map(([marks, questions], index) => (
         <section key={marks}>
           {sections.size > 1 && (
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-slate-200 pb-2">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line pb-2">
               <h2 className="text-lg font-semibold">Section {index + 1}</h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 {count(questions.length, "question")} · {count(marks, "point")}
                 {questions.length > 1 && " each"}
               </p>

@@ -35,11 +35,11 @@ export default async function StudentPage() {
                   <StatusBadge status={exam.submission_status} />
                 )}
               </div>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-muted">
                 {exam.teacher_name} · {count(exam.question_count, "question")} ·{" "}
                 {exam.duration_minutes} min
               </p>
-              <p className="mt-3 mb-5 line-clamp-3 flex-1 text-sm text-slate-600">
+              <p className="mt-3 mb-5 line-clamp-3 flex-1 text-sm text-muted">
                 {exam.description}
               </p>
               <div>

@@ -30,6 +30,10 @@ stack, and deployment steps.
 - **Participants:** timed assessments with autosave and automatic submission, then
   results with a score and feedback on every question. Questions are grouped by
   points and shuffled for each participant.
+- **Finding your way in an assessment:** a question list shows what is answered,
+  questions can be flagged for review, and the timer warns at five minutes and
+  one minute.
+- **Light and dark themes:** follows the device, with a switch in the header.
 - **One-click demo:** a private workspace with no sign-up, where visitors can
   switch between the creator and participant views.
 
@@ -39,6 +43,8 @@ stack, and deployment steps.
   with a token kept in an `httpOnly` cookie, so page scripts cannot read it.
 - `lib/dal.ts` checks the signed-in user on every protected page, and the API
   authorizes every request again.
+- Colors are named by purpose in `app/globals.css`, each with a light and a dark
+  value, so components rarely need theme-specific classes.
 - The code follows the API's names: `exam` is an assessment, `teacher` a creator,
   `student` a participant, `submission` an attempt and `marks` are points.
 

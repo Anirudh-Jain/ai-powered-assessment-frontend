@@ -69,7 +69,7 @@ export default async function ExamResultsPage({
           <div className="grid items-start gap-8 lg:grid-cols-2">
             <Card>
               <h2 className="text-lg font-semibold">Score spread</h2>
-              <p className="mt-1 mb-4 text-sm text-slate-600">
+              <p className="mt-1 mb-4 text-sm text-muted">
                 Number of participants by score
               </p>
               <ScoreHistogram
@@ -79,7 +79,7 @@ export default async function ExamResultsPage({
             </Card>
             <Card>
               <h2 className="text-lg font-semibold">Hardest questions</h2>
-              <p className="mt-1 mb-4 text-sm text-slate-600">
+              <p className="mt-1 mb-4 text-sm text-muted">
                 Average points earned on each question, lowest first
               </p>
               <ol className="space-y-5">
@@ -110,13 +110,13 @@ function QuestionResult({
         </p>
         <span className="font-semibold tabular-nums">{percent}%</span>
       </div>
-      <div aria-hidden className="mt-2 h-2 rounded-full bg-indigo-100">
+      <div aria-hidden className="mt-2 h-2 rounded-full bg-brand-track">
         <div
-          className="h-full rounded-full bg-indigo-600"
+          className="h-full rounded-full bg-brand-fill"
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="mt-1.5 text-xs text-slate-600">
+      <p className="mt-1.5 text-xs text-muted">
         {QUESTION_TYPES[question_type]} · {Number(average_marks.toFixed(1))} of{" "}
         {count(marks, "point")} on average
       </p>

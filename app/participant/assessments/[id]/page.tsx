@@ -27,7 +27,7 @@ export default async function ExamIntroPage({
       />
       <Card className="max-w-2xl">
         <h2 className="text-lg font-semibold">Before you start</h2>
-        <ul className="my-4 list-disc space-y-2 pl-5 text-sm text-slate-700">
+        <ul className="my-4 list-disc space-y-2 pl-5 text-sm text-soft">
           <li>
             {count(exam.question_count, "question")},{" "}
             {count(exam.total_marks, "point")}. You need {exam.pass_percentage}%

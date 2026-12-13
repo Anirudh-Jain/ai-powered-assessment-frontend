@@ -42,7 +42,7 @@ export default async function ReviewPage({
       </PageHeader>
       {status === "grading" && <AutoRefresh />}
       {status === "grading_failed" && (
-        <Card className="mb-6 border-red-200 bg-red-50 text-sm text-red-800">
+        <Card className="mb-6 border-danger-line bg-danger-soft text-sm text-danger">
           The AI provider could not score every answer. It may be busy or out of
           quota. Retry later, or set the missing points yourself.
         </Card>
@@ -60,10 +60,10 @@ export default async function ReviewPage({
           <AnswerReview key={item.question_id} item={item} number={number}>
             {canMark && (
               <details
-                className="mt-4 border-t border-slate-100 pt-4"
+                className="mt-4 border-t border-line pt-4"
                 open={item.marks_obtained === null}
               >
-                <summary className="cursor-pointer text-sm font-medium text-indigo-700">
+                <summary className="cursor-pointer text-sm font-medium text-brand">
                   {item.marks_obtained === null ? "Set points" : "Change points"}
                 </summary>
                 <div className="mt-4 max-w-md">

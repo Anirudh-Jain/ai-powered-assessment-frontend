@@ -39,10 +39,10 @@ export function ScoreHistogram({
             <div
               key={tick}
               aria-hidden
-              className={`absolute inset-x-0 border-t ${tick === 0 ? "border-slate-400" : "border-slate-200"}`}
+              className={`absolute inset-x-0 border-t ${tick === 0 ? "border-faint" : "border-line"}`}
               style={{ bottom: `${(tick / top) * 100}%` }}
             >
-              <span className="absolute right-full -translate-y-1/2 pr-2 text-xs text-slate-600 tabular-nums">
+              <span className="absolute right-full -translate-y-1/2 pr-2 text-xs text-muted tabular-nums">
                 {tick}
               </span>
             </div>
@@ -54,31 +54,31 @@ export function ScoreHistogram({
                 role="img"
                 tabIndex={0}
                 aria-label={`${label}: ${count(students, "participant")}`}
-                className="group relative flex flex-1 items-end justify-center rounded-sm hover:bg-slate-900/3 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="group relative flex flex-1 items-end justify-center rounded-sm hover:bg-ink/3 focus-visible:outline-2 focus-visible:outline-brand-fill"
               >
                 <div
-                  className="w-full max-w-6 rounded-t-sm bg-indigo-600 group-hover:bg-indigo-500"
+                  className="w-full max-w-6 rounded-t-sm bg-brand-fill group-hover:bg-brand-line"
                   style={{ height: `${(students / top) * 100}%` }}
                 />
                 <div
-                  className="pointer-events-none absolute z-10 mb-2 hidden rounded-lg bg-slate-900 px-3 py-2 text-center text-xs whitespace-nowrap text-white shadow-lg group-hover:block group-focus-visible:block"
+                  className="pointer-events-none absolute z-10 mb-2 hidden rounded-lg bg-action px-3 py-2 text-center text-xs whitespace-nowrap text-on-action shadow-lg group-hover:block group-focus-visible:block"
                   style={{ bottom: `${(students / top) * 100}%` }}
                 >
                   <span className="block font-semibold">
                     {count(students, "participant")}
                   </span>
-                  <span className="text-slate-300">{label}</span>
+                  <span className="opacity-75">{label}</span>
                 </div>
               </div>
             ))}
           </div>
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-2 bottom-0 border-l-[1.5px] border-dashed border-slate-600"
+            className="pointer-events-none absolute -top-2 bottom-0 border-l-[1.5px] border-dashed border-muted"
             style={{ left: `${passMark}%` }}
           >
             <span
-              className={`absolute bottom-full text-xs whitespace-nowrap text-slate-700 ${passMark > 50 ? "right-0" : "left-0"}`}
+              className={`absolute bottom-full text-xs whitespace-nowrap text-soft ${passMark > 50 ? "right-0" : "left-0"}`}
             >
               Passing score {passMark}%
             </span>
@@ -86,7 +86,7 @@ export function ScoreHistogram({
         </div>
         <div
           aria-hidden
-          className="relative mt-2 h-4 text-xs text-slate-600 tabular-nums"
+          className="relative mt-2 h-4 text-xs text-muted tabular-nums"
         >
           {[0, 20, 40, 60, 80, 100].map((value) => (
             <span
@@ -100,14 +100,14 @@ export function ScoreHistogram({
         </div>
       </div>
       <details className="mt-5 text-sm">
-        <summary className="cursor-pointer font-medium text-indigo-700">
+        <summary className="cursor-pointer font-medium text-brand">
           View as a table
         </summary>
         <table className="mt-3 w-full max-w-xs text-left">
-          <caption className="pb-2 text-left text-slate-600">
+          <caption className="pb-2 text-left text-muted">
             Passing score: {passMark}%
           </caption>
-          <thead className="text-slate-600">
+          <thead className="text-muted">
             <tr>
               <th scope="col" className="py-1 font-medium">
                 Score
@@ -117,7 +117,7 @@ export function ScoreHistogram({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 tabular-nums">
+          <tbody className="divide-y divide-line tabular-nums">
             {bins.map(({ from, label, students }) => (
               <tr key={from}>
                 <td className="py-1">{label}</td>

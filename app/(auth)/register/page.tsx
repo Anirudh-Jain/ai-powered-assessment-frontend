@@ -22,14 +22,14 @@ export default function RegisterPage() {
         pendingHint="The first request can take up to a minute while the server wakes up."
       >
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-slate-700">
+          <legend className="mb-1.5 text-sm font-medium text-soft">
             I want to
           </legend>
           <div className="grid grid-cols-2 gap-3">
             {roles.map(({ value, label }) => (
               <label
                 key={value}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm has-checked:border-indigo-500 has-checked:bg-indigo-50"
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm has-checked:border-brand-line has-checked:bg-brand-soft"
               >
                 <input type="radio" name="role" value={value} required />
                 {label}
@@ -66,9 +66,9 @@ export default function RegisterPage() {
           />
         </Field>
       </ActionForm>
-      <p className="mt-6 text-sm text-slate-600">
+      <p className="mt-6 text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="text-indigo-700 hover:underline">
+        <Link href="/login" className="text-brand hover:underline">
           Log in
         </Link>
       </p>

@@ -5,11 +5,16 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { saveAnswers, submitExam } from "@/lib/actions";
 import { count } from "@/lib/format";
 import type { Submission, SubmissionItem } from "@/lib/types";
+import { useConfirm } from "./confirm-dialog";
 import { MarkSections } from "./mark-sections";
-import { buttonClass, Card, FormMessage, inputClass } from "./ui";
+import { QuestionMap } from "./question-map";
+import { buttonClass, buttonFocus, Card, FormMessage, inputClass } from "./ui";
+import { useFlags } from "./use-flags";
 
 const AUTOSAVE_DELAY_MS = 1500;
 const RETRY_DELAY_MS = 5000;
+const LOW_TIME_SECONDS = 5 * 60;
+const LAST_MINUTE_SECONDS = 60;
 
 function formatTime(seconds: number) {
   const minutes = Math.floor(seconds / 60);
@@ -31,6 +36,8 @@ export function ExamTaker({ submission }: { submission: Submission }) {
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string>();
+  const { flags, toggleFlag } = useFlags(submission.id);
+  const { confirm, dialog } = useConfirm();
 
   const dirty = useRef(new Set<string>());
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -133,61 +140,126 @@ export function ExamTaker({ submission }: { submission: Submission }) {
     scheduleSave(AUTOSAVE_DELAY_MS);
   }
 
-  const unanswered = submission.items.filter(
-    (item) => !answers[item.question_id].trim(),
-  ).length;
+  const questions = submission.items.map((item) => ({
+    id: item.question_id,
+    answered: answers[item.question_id].trim() !== "",
+    flagged: flags.has(item.question_id),
+  }));
+  const answered = questions.filter((question) => question.answered).length;
+  const flagged = questions.filter((question) => question.flagged).length;
+  const total = questions.length;
+
+  async function askToSubmit() {
+    const open = [
+      answered < total && `${total - answered} unanswered`,
+      flagged > 0 && `${flagged} flagged for review`,
+    ].filter(Boolean);
+    const agreed = await confirm({
+      title: "Submit your answers?",
+      text: `${open.length > 0 ? `You have ${open.join(" and ")}. ` : ""}You cannot change your answers afterwards.`,
+      confirmLabel: "Submit",
+    });
+    if (agreed) void submit();
+  }
 
   return (
     <>
-      <div className="sticky top-0 z-10 -mx-6 mb-6 flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/95 px-6 py-3 backdrop-blur">
-        <p
-          role="timer"
-          className={`text-lg font-semibold tabular-nums ${secondsLeft <= 60 ? "text-red-700" : ""}`}
-        >
-          {formatTime(secondsLeft)}{" "}
-          <span className="text-sm font-normal text-slate-600">left</span>
+      <div className="sticky top-0 z-10 -mx-6 mb-6 border-b border-line bg-page/95 px-6 pt-3 backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <p
+            role="timer"
+            className={`text-lg font-semibold tabular-nums ${timerColor(secondsLeft)}`}
+          >
+            {formatTime(secondsLeft)}{" "}
+            <span className="text-sm font-normal text-muted">left</span>
+          </p>
+          <p aria-live="polite" className="text-sm text-muted">
+            {saveState === "saved" && "All answers saved"}
+            {saveState === "saving" && "Saving…"}
+            {saveState === "failed" && (
+              <span className="text-danger">Not saved. Retrying…</span>
+            )}
+          </p>
+        </div>
+        <p aria-live="assertive" className="sr-only">
+          {timeWarning(secondsLeft)}
         </p>
-        <p aria-live="polite" className="text-sm text-slate-600">
-          {saveState === "saved" && "All answers saved"}
-          {saveState === "saving" && "Saving…"}
-          {saveState === "failed" && (
-            <span className="text-red-700">Not saved. Retrying…</span>
-          )}
-        </p>
+        <details className="group pb-3 text-sm lg:hidden">
+          <summary className="cursor-pointer py-1 text-brand">
+            {answered} of {total} answered
+          </summary>
+          <QuestionMap
+            questions={questions}
+            className="mt-2 max-h-40 overflow-y-auto p-1"
+          />
+        </details>
+        <div aria-hidden className="-mx-6 h-1 bg-brand-track lg:mt-3">
+          <div
+            className="h-full bg-brand-fill transition-[width] motion-reduce:transition-none"
+            style={{ width: `${(answered / total) * 100}%` }}
+          />
+        </div>
       </div>
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const question =
-            unanswered > 0
-              ? `${unanswered} unanswered. Submit anyway?`
-              : "Submit your answers? You cannot change them afterwards.";
-          if (window.confirm(question)) void submit();
-        }}
-      >
-        <fieldset disabled={submitting || secondsLeft === 0}>
-          <MarkSections items={submission.items}>
-            {(item, number) => (
-              <QuestionInput
-                key={item.question_id}
-                item={item}
-                number={number}
-                value={answers[item.question_id]}
-                onChange={(value) => setAnswer(item.question_id, value)}
-              />
-            )}
-          </MarkSections>
-        </fieldset>
-        <div className="mt-6 space-y-4">
-          <FormMessage error={error} />
-          <button className={buttonClass()} disabled={submitting}>
-            {submitting ? "Submitting…" : "Submit assessment"}
-          </button>
-        </div>
-      </form>
+      <div className="items-start gap-8 lg:grid lg:grid-cols-[1fr_14rem]">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void askToSubmit();
+          }}
+        >
+          <fieldset
+            disabled={submitting || secondsLeft === 0}
+            className="min-w-0"
+          >
+            <MarkSections items={submission.items}>
+              {(item, number) => (
+                <QuestionInput
+                  key={item.question_id}
+                  item={item}
+                  number={number}
+                  value={answers[item.question_id]}
+                  onChange={(value) => setAnswer(item.question_id, value)}
+                  flagged={flags.has(item.question_id)}
+                  onFlag={() => toggleFlag(item.question_id)}
+                />
+              )}
+            </MarkSections>
+          </fieldset>
+          <div className="mt-6 space-y-4">
+            <FormMessage error={error} />
+            <button className={buttonClass()} disabled={submitting}>
+              {submitting ? "Submitting…" : "Submit assessment"}
+            </button>
+          </div>
+        </form>
+        <aside className="sticky top-24 hidden lg:block">
+          <Card className="p-5!">
+            <h2 className="font-semibold">Questions</h2>
+            <p className="mt-1 mb-4 text-sm text-muted">
+              {answered} of {total} answered
+            </p>
+            <QuestionMap
+              questions={questions}
+              className="-m-1 max-h-[calc(100vh-20rem)] overflow-y-auto p-1"
+            />
+          </Card>
+        </aside>
+      </div>
+      {!submitting && dialog}
     </>
   );
+}
+
+function timerColor(secondsLeft: number) {
+  if (secondsLeft <= LAST_MINUTE_SECONDS) return "text-danger";
+  return secondsLeft <= LOW_TIME_SECONDS ? "text-warning" : "";
+}
+
+/** Read out once each, because the text only changes at these two points. */
+function timeWarning(secondsLeft: number) {
+  if (secondsLeft <= LAST_MINUTE_SECONDS) return "Less than 1 minute left.";
+  return secondsLeft <= LOW_TIME_SECONDS ? "Less than 5 minutes left." : "";
 }
 
 function QuestionInput({
@@ -195,23 +267,27 @@ function QuestionInput({
   number,
   value,
   onChange,
+  flagged,
+  onFlag,
 }: {
   item: SubmissionItem;
   number: number;
   value: string;
   onChange: (value: string) => void;
+  flagged: boolean;
+  onFlag: () => void;
 }) {
   const heading = (
     <>
       {number}. {item.question_text}{" "}
-      <span className="text-sm font-normal text-slate-500">
+      <span className="text-sm font-normal text-faint">
         ({count(item.marks, "point")})
       </span>
     </>
   );
   const headingClass = "font-medium break-words whitespace-pre-line";
   return (
-    <Card>
+    <Card id={`question-${number}`} className="scroll-mt-32">
       {item.options ? (
         <fieldset>
           <legend className={headingClass}>{heading}</legend>
@@ -219,7 +295,7 @@ function QuestionInput({
             {item.options.map((option) => (
               <label
                 key={option}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-4 py-2.5 text-sm hover:bg-slate-50 has-checked:border-indigo-500 has-checked:bg-indigo-50"
+                className="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-4 py-2.5 text-sm hover:bg-subtle has-checked:border-brand-line has-checked:bg-brand-soft"
               >
                 <input
                   type="radio"
@@ -244,6 +320,15 @@ function QuestionInput({
           />
         </label>
       )}
+      <button
+        type="button"
+        aria-pressed={flagged}
+        aria-label={`Flag question ${number} for review`}
+        onClick={onFlag}
+        className={`mt-4 rounded-lg px-2 py-1 -ml-2 text-sm text-muted transition hover:bg-subtle aria-pressed:bg-warning-soft aria-pressed:text-warning ${buttonFocus}`}
+      >
+        ⚑ {flagged ? "Flagged for review" : "Flag for review"}
+      </button>
     </Card>
   );
 }
