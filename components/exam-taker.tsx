@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+} from "react";
 import { saveAnswers, submitExam } from "@/lib/actions";
 import { count } from "@/lib/format";
 import type { Submission, SubmissionItem } from "@/lib/types";
@@ -9,6 +16,7 @@ import { useConfirm } from "./confirm-dialog";
 import { MarkSections } from "./mark-sections";
 import { QuestionMap } from "./question-map";
 import { buttonClass, buttonFocus, Card, FormMessage, inputClass } from "./ui";
+import { useActivity } from "./use-activity";
 import { useFlags } from "./use-flags";
 
 const AUTOSAVE_DELAY_MS = 1500;
@@ -38,6 +46,12 @@ export function ExamTaker({ submission }: { submission: Submission }) {
   const [error, setError] = useState<string>();
   const { flags, toggleFlag } = useFlags(submission.id);
   const { confirm, dialog } = useConfirm();
+  const activity = useActivity({
+    attemptId: submission.id,
+    recording: submission.record_activity,
+    blockPaste: submission.block_paste,
+    onReport: () => scheduleSave(0),
+  });
 
   const dirty = useRef(new Set<string>());
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -45,15 +59,18 @@ export function ExamTaker({ submission }: { submission: Submission }) {
   const initialSeconds = useRef(submission.seconds_remaining ?? 0);
 
   const save = useEffectEvent(async () => {
-    if (submitStarted.current || dirty.current.size === 0) return;
+    if (submitStarted.current) return;
     const ids = [...dirty.current];
+    const reports = activity.takeUnsent();
+    if (ids.length === 0 && reports.length === 0) return;
     dirty.current.clear();
-    setSaveState("saving");
+    if (ids.length > 0) setSaveState("saving");
     let failed: boolean;
     try {
       const result = await saveAnswers(
         submission.id,
         ids.map((id) => ({ question_id: id, answer: answers[id] })),
+        reports,
       );
       failed = result.error !== undefined;
     } catch {
@@ -61,7 +78,8 @@ export function ExamTaker({ submission }: { submission: Submission }) {
     }
     if (failed) {
       ids.forEach((id) => dirty.current.add(id));
-      setSaveState("failed");
+      activity.retry(reports);
+      if (ids.length > 0) setSaveState("failed");
       scheduleSave(RETRY_DELAY_MS);
     } else if (dirty.current.size === 0) {
       setSaveState("saved");
@@ -93,6 +111,7 @@ export function ExamTaker({ submission }: { submission: Submission }) {
           question_id,
           answer,
         })),
+        activity.all(),
       );
       message = result.error;
     } catch {
@@ -201,8 +220,16 @@ export function ExamTaker({ submission }: { submission: Submission }) {
         </div>
       </div>
 
+      {submission.record_activity && (
+        <p className="mb-6 text-sm text-muted">
+          The creator can see when you leave this page or paste long text.
+        </p>
+      )}
       <div className="items-start gap-8 lg:grid lg:grid-cols-[1fr_14rem]">
         <form
+          onCopy={activity.rememberOwnText}
+          onCut={activity.rememberOwnText}
+          onDragStart={activity.rememberOwnText}
           onSubmit={(event) => {
             event.preventDefault();
             void askToSubmit();
@@ -222,6 +249,10 @@ export function ExamTaker({ submission }: { submission: Submission }) {
                   onChange={(value) => setAnswer(item.question_id, value)}
                   flagged={flags.has(item.question_id)}
                   onFlag={() => toggleFlag(item.question_id)}
+                  onEnter={() => activity.enterQuestion(item.question_id)}
+                  onInsert={(event, data) =>
+                    activity.insertText(event, data, item.question_id)
+                  }
                 />
               )}
             </MarkSections>
@@ -269,6 +300,8 @@ function QuestionInput({
   onChange,
   flagged,
   onFlag,
+  onEnter,
+  onInsert,
 }: {
   item: SubmissionItem;
   number: number;
@@ -276,7 +309,11 @@ function QuestionInput({
   onChange: (value: string) => void;
   flagged: boolean;
   onFlag: () => void;
+  onEnter: () => void;
+  /** Handles pasted or dropped text. Returns whether it was blocked. */
+  onInsert: (event: ClipboardEvent | DragEvent, data: DataTransfer) => boolean;
 }) {
+  const [pasteBlocked, setPasteBlocked] = useState(false);
   const heading = (
     <>
       {number}. {item.question_text}{" "}
@@ -287,7 +324,7 @@ function QuestionInput({
   );
   const headingClass = "font-medium break-words whitespace-pre-line";
   return (
-    <Card id={`question-${number}`} className="scroll-mt-32">
+    <Card id={`question-${number}`} className="scroll-mt-32" onFocus={onEnter}>
       {item.options ? (
         <fieldset>
           <legend className={headingClass}>{heading}</legend>
@@ -309,16 +346,27 @@ function QuestionInput({
           </div>
         </fieldset>
       ) : (
-        <label className="block">
-          <span className={headingClass}>{heading}</span>
-          <textarea
-            className={`mt-4 ${inputClass}`}
-            rows={item.question_type === "essay" ? 10 : 4}
-            maxLength={10_000}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </label>
+        <>
+          <label className="block">
+            <span className={headingClass}>{heading}</span>
+            <textarea
+              className={`mt-4 ${inputClass}`}
+              rows={item.question_type === "essay" ? 10 : 4}
+              maxLength={10_000}
+              value={value}
+              onChange={(event) => onChange(event.target.value)}
+              onPaste={(event) =>
+                setPasteBlocked(onInsert(event, event.clipboardData))
+              }
+              onDrop={(event) =>
+                setPasteBlocked(onInsert(event, event.dataTransfer))
+              }
+            />
+          </label>
+          <p aria-live="polite" className="text-sm text-warning">
+            {pasteBlocked && "Pasting is turned off for this assessment."}
+          </p>
+        </>
       )}
       <button
         type="button"

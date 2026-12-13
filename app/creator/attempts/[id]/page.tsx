@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ActivitySummary } from "@/components/activity-summary";
 import { AnswerReview, ScoreSummary } from "@/components/answer-review";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ActionButton, ActionForm } from "@/components/forms";
@@ -55,6 +56,12 @@ export default async function ReviewPage({
           passPercentage={submission.pass_percentage}
         />
       )}
+      {submission.activity && (
+        <ActivitySummary
+          activity={submission.activity}
+          items={submission.items}
+        />
+      )}
       <MarkSections items={submission.items}>
         {(item, number) => (
           <AnswerReview key={item.question_id} item={item} number={number}>
@@ -64,7 +71,9 @@ export default async function ReviewPage({
                 open={item.marks_obtained === null}
               >
                 <summary className="cursor-pointer text-sm font-medium text-brand">
-                  {item.marks_obtained === null ? "Set points" : "Change points"}
+                  {item.marks_obtained === null
+                    ? "Set points"
+                    : "Change points"}
                 </summary>
                 <div className="mt-4 max-w-md">
                   <ActionForm
