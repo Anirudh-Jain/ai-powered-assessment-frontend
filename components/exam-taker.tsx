@@ -139,19 +139,19 @@ export function ExamTaker({ submission }: { submission: Submission }) {
 
   return (
     <>
-      <div className="sticky top-0 z-10 -mx-6 mb-6 flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/95 px-6 py-3 backdrop-blur">
+      <div className="sticky top-0 z-10 -mx-6 mb-6 flex items-center justify-between gap-4 border-b border-line bg-page/95 px-6 py-3 backdrop-blur">
         <p
           role="timer"
-          className={`text-lg font-semibold tabular-nums ${secondsLeft <= 60 ? "text-red-700" : ""}`}
+          className={`text-lg font-semibold tabular-nums ${secondsLeft <= 60 ? "text-danger" : ""}`}
         >
           {formatTime(secondsLeft)}{" "}
-          <span className="text-sm font-normal text-slate-600">left</span>
+          <span className="text-sm font-normal text-muted">left</span>
         </p>
-        <p aria-live="polite" className="text-sm text-slate-600">
+        <p aria-live="polite" className="text-sm text-muted">
           {saveState === "saved" && "All answers saved"}
           {saveState === "saving" && "Saving…"}
           {saveState === "failed" && (
-            <span className="text-red-700">Not saved. Retrying…</span>
+            <span className="text-danger">Not saved. Retrying…</span>
           )}
         </p>
       </div>
@@ -204,7 +204,7 @@ function QuestionInput({
   const heading = (
     <>
       {number}. {item.question_text}{" "}
-      <span className="text-sm font-normal text-slate-500">
+      <span className="text-sm font-normal text-faint">
         ({count(item.marks, "point")})
       </span>
     </>
@@ -219,7 +219,7 @@ function QuestionInput({
             {item.options.map((option) => (
               <label
                 key={option}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-4 py-2.5 text-sm hover:bg-slate-50 has-checked:border-indigo-500 has-checked:bg-indigo-50"
+                className="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-4 py-2.5 text-sm hover:bg-subtle has-checked:border-brand-line has-checked:bg-brand-soft"
               >
                 <input
                   type="radio"

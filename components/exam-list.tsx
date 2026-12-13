@@ -36,7 +36,7 @@ export function ExamList({ exams }: { exams: Exam[] }) {
         <div
           role="group"
           aria-label="Filter by status"
-          className="flex rounded-lg border border-slate-200 bg-white p-1 text-sm"
+          className="flex rounded-lg border border-line bg-surface p-1 text-sm"
         >
           {(Object.keys(FILTERS) as Filter[]).map((key) => (
             <button
@@ -44,7 +44,7 @@ export function ExamList({ exams }: { exams: Exam[] }) {
               type="button"
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
-              className="rounded-md px-3 py-1 text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600 aria-pressed:bg-indigo-50 aria-pressed:font-medium aria-pressed:text-indigo-700"
+              className="rounded-md px-3 py-1 text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-fill aria-pressed:bg-brand-soft aria-pressed:font-medium aria-pressed:text-brand"
             >
               {FILTERS[key].label}{" "}
               <span className="tabular-nums">
@@ -66,7 +66,7 @@ export function ExamList({ exams }: { exams: Exam[] }) {
       <ul className="space-y-4">
         {visible.map((exam) => (
           <li key={exam.id}>
-            <Card className="relative transition hover:border-indigo-300">
+            <Card className="relative transition hover:border-brand-line">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="min-w-0 text-lg font-semibold break-words">
                   <Link
@@ -80,7 +80,7 @@ export function ExamList({ exams }: { exams: Exam[] }) {
                   {exam.is_published ? "Published" : "Draft"}
                 </Badge>
               </div>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-muted">
                 {count(exam.question_count, "question")} ·{" "}
                 {count(exam.total_marks, "point")} · {exam.duration_minutes} min
                 · {count(exam.submission_count ?? 0, "attempt")}

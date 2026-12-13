@@ -114,11 +114,11 @@ function SubmissionList({
         <EmptyState title="Nothing here yet" />
       ) : (
         <Card className="p-0!">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-line">
             {submissions.map((submission) => (
               <li
                 key={submission.id}
-                className="relative flex items-start justify-between gap-3 px-5 py-4 text-sm hover:bg-slate-50"
+                className="relative flex items-start justify-between gap-3 px-5 py-4 text-sm hover:bg-subtle"
               >
                 <div className="min-w-0">
                   <Link
@@ -127,7 +127,7 @@ function SubmissionList({
                   >
                     {submission.student_name}
                   </Link>
-                  <p className="break-words text-slate-600">
+                  <p className="break-words text-muted">
                     {submission.exam_title}
                   </p>
                 </div>

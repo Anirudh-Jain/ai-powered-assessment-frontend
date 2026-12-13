@@ -1,10 +1,63 @@
 @import "tailwindcss";
 
+/* Follows the device unless the visitor picked a theme (see theme.tsx). */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-:root {
-  color-scheme: light;
+/* Each color is light-dark(light theme, dark theme). */
+@theme {
+  --color-page: light-dark(var(--color-slate-50), var(--color-slate-950));
+  --color-surface: light-dark(#fff, var(--color-slate-900));
+  --color-subtle: light-dark(var(--color-slate-100), var(--color-slate-800));
+  --color-line: light-dark(var(--color-slate-200), var(--color-slate-800));
+  --color-line-strong: light-dark(var(--color-slate-300), var(--color-slate-600));
+
+  --color-ink: light-dark(var(--color-slate-900), var(--color-slate-100));
+  --color-soft: light-dark(var(--color-slate-700), var(--color-slate-300));
+  --color-muted: light-dark(var(--color-slate-600), var(--color-slate-400));
+  --color-faint: light-dark(var(--color-slate-500), var(--color-slate-400));
+
+  --color-action: light-dark(var(--color-slate-900), var(--color-slate-100));
+  --color-action-hover: light-dark(var(--color-slate-700), var(--color-slate-300));
+  --color-on-action: light-dark(#fff, var(--color-slate-900));
+
+  --color-brand: light-dark(var(--color-indigo-700), var(--color-indigo-300));
+  --color-brand-fill: light-dark(var(--color-indigo-600), var(--color-indigo-500));
+  --color-brand-line: light-dark(var(--color-indigo-500), var(--color-indigo-400));
+  --color-brand-soft: light-dark(var(--color-indigo-50), var(--color-indigo-950));
+  --color-brand-track: light-dark(var(--color-indigo-100), var(--color-slate-800));
+
+  --color-success: light-dark(var(--color-green-800), var(--color-green-300));
+  --color-success-soft: light-dark(var(--color-green-50), var(--color-green-950));
+  --color-warning: light-dark(var(--color-amber-800), var(--color-amber-300));
+  --color-warning-soft: light-dark(var(--color-amber-50), var(--color-amber-950));
+  --color-danger: light-dark(var(--color-red-700), var(--color-red-300));
+  --color-danger-soft: light-dark(var(--color-red-50), var(--color-red-950));
+  --color-danger-line: light-dark(var(--color-red-200), var(--color-red-900));
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    accent-color: var(--color-brand-fill);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
 }

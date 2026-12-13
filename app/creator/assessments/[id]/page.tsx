@@ -100,7 +100,7 @@ export default async function ManageExamPage({
       >
         <section>
           <h2 className="text-xl font-semibold">Questions</h2>
-          <p className="mt-1 mb-4 text-sm text-slate-600">
+          <p className="mt-1 mb-4 text-sm text-muted">
             Participants see these grouped by points, lowest first, and shuffled
             for each person.
           </p>
@@ -154,9 +154,9 @@ function SubmissionTable({
     return <EmptyState title="Nobody has started this assessment yet" />;
   }
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 text-slate-500">
+        <thead className="border-b border-line text-faint">
           <tr>
             {["Participant", "Started", "Status", "Score", "Result"].map(
               (name) => (
@@ -167,17 +167,17 @@ function SubmissionTable({
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {submissions.map((submission) => (
             <tr key={submission.id}>
               <td className="px-5 py-3">
                 <Link
                   href={`/creator/attempts/${submission.id}`}
-                  className="font-medium text-indigo-700 hover:underline"
+                  className="font-medium text-brand hover:underline"
                 >
                   {submission.student_name}
                 </Link>
-                <div className="text-slate-500">{submission.student_email}</div>
+                <div className="text-faint">{submission.student_email}</div>
               </td>
               <td className="px-5 py-3 whitespace-nowrap">
                 <LocalTime value={submission.started_at} />

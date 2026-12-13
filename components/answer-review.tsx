@@ -25,7 +25,7 @@ export function AnswerReview({
       </div>
       <dl className="mt-4 space-y-3 text-sm">
         <Entry label="Answer">
-          {item.answer || <em className="text-slate-500">No answer</em>}
+          {item.answer || <em className="text-faint">No answer</em>}
         </Entry>
         {item.correct_answer !== null && (
           <Entry label={item.options ? "Correct answer" : "Model answer"}>
@@ -42,7 +42,7 @@ export function AnswerReview({
 function Entry({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="font-medium text-slate-500">{label}</dt>
+      <dt className="font-medium text-faint">{label}</dt>
       <dd className="mt-0.5 break-words whitespace-pre-line">{children}</dd>
     </div>
   );
@@ -63,10 +63,10 @@ export function ScoreSummary({
   return (
     <Card className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <p className="text-sm text-slate-600">Final score</p>
+        <p className="text-sm text-muted">Final score</p>
         <p className="text-3xl font-bold">
           {score} / {total}{" "}
-          <span className="text-lg font-medium text-slate-500">
+          <span className="text-lg font-medium text-faint">
             ({percent}%)
           </span>
         </p>
@@ -75,7 +75,7 @@ export function ScoreSummary({
         <Badge tone={passed ? "green" : "red"}>
           {passed ? "Passed" : "Not passed"}
         </Badge>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-muted">
           Passing score: {passPercentage}%
         </p>
       </div>

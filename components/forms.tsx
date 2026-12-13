@@ -42,7 +42,7 @@ export function ActionForm({
         {pending ? pendingLabel : submitLabel}
       </button>
       {pending && pendingHint && (
-        <p className="text-sm text-slate-500">{pendingHint}</p>
+        <p className="text-sm text-faint">{pendingHint}</p>
       )}
     </form>
   );
@@ -82,7 +82,7 @@ export function ActionButton({
         {pending ? pendingLabel : label}
       </button>
       {error && (
-        <p role="alert" className="mt-2 max-w-xs text-sm text-red-700">
+        <p role="alert" className="mt-2 max-w-xs text-sm text-danger">
           {error}
         </p>
       )}

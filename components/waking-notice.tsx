@@ -10,14 +10,14 @@ export function WakingNotice() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <div role="status" className="py-24 text-center text-slate-600">
+    <div role="status" className="py-24 text-center text-muted">
       <div
         aria-hidden
-        className="mx-auto mb-4 size-8 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600 motion-reduce:animate-none"
+        className="mx-auto mb-4 size-8 animate-spin rounded-full border-2 border-line-strong border-t-brand-fill motion-reduce:animate-none"
       />
       {slow ? (
         <>
-          <p className="font-medium text-slate-900">Waking up the server…</p>
+          <p className="font-medium text-ink">Waking up the server…</p>
           <p className="mt-1 text-sm">
             It rests when nobody is using it. This can take about a minute.
           </p>

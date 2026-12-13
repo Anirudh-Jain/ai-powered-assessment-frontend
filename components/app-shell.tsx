@@ -5,6 +5,7 @@ import { ROLES } from "@/lib/roles";
 import { isDemo } from "@/lib/session";
 import type { Role } from "@/lib/types";
 import { Logo } from "./logo";
+import { ThemeToggle } from "./theme";
 
 export async function AppShell({
   role,
@@ -27,16 +28,19 @@ export async function AppShell({
           </form>
         </div>
       )}
-      <nav className="border-b border-slate-200 bg-white">
+      <nav className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4">
           <Logo href={ROLES[role].home} />
-          <div className="flex items-center gap-4 text-sm text-slate-600">
-            <span>{user.full_name}</span>
+          <div className="-mr-2 flex items-center gap-3 text-sm text-muted sm:gap-4">
+            <span className="max-w-28 truncate sm:max-w-60">
+              {user.full_name}
+            </span>
             <form action={logout}>
-              <button className="text-indigo-700 hover:underline">
+              <button className="whitespace-nowrap text-brand hover:underline">
                 Log out
               </button>
             </form>
+            <ThemeToggle />
           </div>
         </div>
       </nav>

@@ -58,8 +58,8 @@ export function QuestionCard({
               key={option}
               className={
                 option === question.correct_answer
-                  ? "font-medium text-green-800"
-                  : "text-slate-600"
+                  ? "font-medium text-success"
+                  : "text-muted"
               }
             >
               {option}
@@ -68,7 +68,7 @@ export function QuestionCard({
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-sm whitespace-pre-line text-slate-600">
+        <p className="mt-3 text-sm whitespace-pre-line text-muted">
           <span className="font-medium">Model answer:</span>{" "}
           {question.correct_answer}
         </p>
@@ -218,7 +218,7 @@ function QuestionForm({
       </Field>
       {choices ? (
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-slate-700">
+          <legend className="mb-1.5 text-sm font-medium text-soft">
             Options (select the correct one)
           </legend>
           <div className="space-y-2">
