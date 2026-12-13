@@ -21,6 +21,8 @@ import type {
   Exam,
   Question,
   Role,
+  Source,
+  SourceKind,
   Submission,
 } from "./types";
 
@@ -162,7 +164,7 @@ export async function setPublished(
 export async function saveQuestion(
   examId: string,
   questionId: string | null,
-  question: Omit<Question, "id">,
+  question: Omit<Question, "id" | "citation">,
 ): Promise<ActionState> {
   return questionId
     ? change(path`/exams/${examId}/questions/${questionId}`, {
@@ -195,6 +197,7 @@ export async function generateQuestions(
     question_type: text(form, "question_type"),
     difficulty: text(form, "difficulty"),
     marks: number(form, "marks"),
+    source_ids: form.getAll("source_ids"),
   };
   const result = await attempt(() =>
     api<Question[]>(path`/exams/${examId}/questions/generate`, {
@@ -208,6 +211,47 @@ export async function generateQuestions(
   return {
     success: `Added ${added} question${added === 1 ? "" : "s"}. Review them before publishing.`,
   };
+}
+
+// Sources
+
+export async function addSource(
+  kind: SourceKind,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const requests = {
+    file: () => {
+      const body = new FormData();
+      body.set("file", form.get("file") ?? "");
+      return api<Source>("/sources/file", { method: "POST", body });
+    },
+    link: () =>
+      api<Source>("/sources/link", {
+        method: "POST",
+        body: { url: text(form, "url") },
+      }),
+    text: () =>
+      api<Source>("/sources/text", {
+        method: "POST",
+        body: { title: text(form, "title"), text: text(form, "text") },
+      }),
+  };
+  const result = await attempt(requests[kind]);
+  if (result.error !== undefined) return { error: result.error };
+  redirect(`/creator/sources/${result.data.id}`);
+}
+
+export async function refreshSource(id: string): Promise<ActionState> {
+  return change(path`/sources/${id}/refresh`, { method: "POST" });
+}
+
+export async function deleteSource(id: string): Promise<ActionState> {
+  const result = await attempt(() =>
+    api(path`/sources/${id}`, { method: "DELETE" }),
+  );
+  if (result.error !== undefined) return { error: result.error };
+  redirect("/creator/sources");
 }
 
 // Attempts

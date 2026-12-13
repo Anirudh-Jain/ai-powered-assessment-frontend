@@ -27,6 +27,9 @@ stack, and deployment steps.
   questions.
 - **Creators:** create assessments, generate or write questions, publish, review
   attempts, change points, and retry failed scoring.
+- **Knowledge base:** creators add documents, web pages or text, check what was
+  read, and have AI write questions from it. Each question shows the passage it
+  came from.
 - **Participants:** timed assessments with autosave and automatic submission, then
   results with a score and feedback on every question. Questions are grouped by
   points and shuffled for each participant.

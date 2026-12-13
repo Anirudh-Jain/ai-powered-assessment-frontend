@@ -43,6 +43,14 @@ export const QUESTION_TYPES = {
 
 export type QuestionType = keyof typeof QUESTION_TYPES;
 
+/** The passage a question was written from. */
+export type Citation = {
+  title: string;
+  location: string | null;
+  url: string | null;
+  text: string;
+};
+
 export type Question = {
   id: string;
   question_text: string;
@@ -50,6 +58,7 @@ export type Question = {
   options: string[] | null;
   correct_answer: string | null;
   marks: number;
+  citation: Citation | null;
 };
 
 export type QuestionStats = {
@@ -93,6 +102,27 @@ export type Submission = SubmissionSummary & {
 };
 
 export type Answer = { question_id: string; answer: string };
+
+export const SOURCE_KINDS = {
+  file: "File",
+  link: "Web page",
+  text: "Text",
+} as const;
+
+export type SourceKind = keyof typeof SOURCE_KINDS;
+
+export type Source = {
+  id: string;
+  title: string;
+  kind: SourceKind;
+  url: string | null;
+  added_at: string;
+  passage_count: number;
+};
+
+export type SourceDetail = Source & {
+  passages: { location: string | null; text: string }[];
+};
 
 /** Returned by Server Actions: expected failures are values, not exceptions. */
 export type ActionState = { error?: string; success?: string };
