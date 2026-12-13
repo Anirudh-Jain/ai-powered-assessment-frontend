@@ -30,6 +30,9 @@ stack, and deployment steps.
 - **Participants:** timed assessments with autosave and automatic submission, then
   results with a score and feedback on every question. Questions are grouped by
   points and shuffled for each participant.
+- **Finding your way in an assessment:** a question list shows what is answered,
+  questions can be flagged for review, and the timer warns at five minutes and
+  one minute.
 - **Light and dark themes:** follows the device, with a switch in the header.
 - **One-click demo:** a private workspace with no sign-up, where visitors can
   switch between the creator and participant views.
