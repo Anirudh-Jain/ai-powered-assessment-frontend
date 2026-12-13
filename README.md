@@ -27,6 +27,8 @@ stack, and deployment steps.
   questions.
 - **Creators:** create assessments, generate or write questions, publish, review
   attempts, change points, and retry failed scoring.
+- **Question types:** multiple choice with one or several correct options, true or
+  false, short answer and essay.
 - **Knowledge base:** creators add documents, web pages or text, check what was
   read, and have AI write questions from it. Each question shows the passage it
   came from.

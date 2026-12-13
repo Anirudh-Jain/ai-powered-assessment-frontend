@@ -35,6 +35,7 @@ export type Exam = {
 
 export const QUESTION_TYPES = {
   multiple_choice: "Multiple choice",
+  multiple_select: "Multiple choice (several correct)",
   true_false: "True or false",
   short_answer: "Short answer",
   essay: "Essay",
