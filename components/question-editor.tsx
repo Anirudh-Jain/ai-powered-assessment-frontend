@@ -85,7 +85,12 @@ export function QuestionCard({
           <ActionButton
             action={deleteQuestion.bind(null, examId, question.id)}
             label="Delete"
-            confirm="Delete this question?"
+            confirmation={{
+              title: "Delete this question?",
+              text: "This cannot be undone.",
+              confirmLabel: "Delete",
+              danger: true,
+            }}
             variant="danger"
           />
         </div>

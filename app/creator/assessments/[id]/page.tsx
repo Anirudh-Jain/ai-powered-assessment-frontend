@@ -56,7 +56,11 @@ export default async function ManageExamPage({
           <ActionButton
             action={setPublished.bind(null, id, true)}
             label="Publish"
-            confirm="Publish this assessment? Participants will be able to start it."
+            confirmation={{
+              title: "Publish this assessment?",
+              text: "Participants will be able to start it.",
+              confirmLabel: "Publish",
+            }}
           />
         )}
         {!draft && submissions.length === 0 && (
@@ -70,7 +74,12 @@ export default async function ManageExamPage({
           <ActionButton
             action={deleteExam.bind(null, id)}
             label="Delete"
-            confirm="Delete this assessment and its questions? This cannot be undone."
+            confirmation={{
+              title: "Delete this assessment?",
+              text: "Its questions are deleted too. This cannot be undone.",
+              confirmLabel: "Delete",
+              danger: true,
+            }}
             variant="danger"
           />
         )}
