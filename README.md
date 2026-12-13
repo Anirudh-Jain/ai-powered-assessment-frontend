@@ -15,7 +15,7 @@ when idle, so the first visit can take about a minute.
 TypeScript, Tailwind CSS 4
 
 The API lives in a separate repository,
-[ai-powered-assessment-backend](https://github.com/Anirudh-Jain/ai-powered-assessment-backend),
+[assenzo-backend](https://github.com/Anirudh-Jain/assenzo-backend),
 which also has the architecture overview, a Docker Compose setup for the full
 stack, and deployment steps.
 
@@ -70,7 +70,7 @@ flowchart TB
 
 ## Run locally
 
-Start the [backend](https://github.com/Anirudh-Jain/ai-powered-assessment-backend)
+Start the [backend](https://github.com/Anirudh-Jain/assenzo-backend)
 first, then:
 
 ```powershell
