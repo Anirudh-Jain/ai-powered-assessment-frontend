@@ -43,7 +43,7 @@ stack, and deployment steps.
 ## Design
 
 ```mermaid
-flowchart LR
+flowchart TB
     B[Browser] -->|opens a page| X["<b>proxy.ts</b><br/>sends signed-out<br/>visitors to log in"]
     B -->|submits a form| X
     X --> P["<b>Pages</b><br/>Server Components"]
