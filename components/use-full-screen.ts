@@ -12,14 +12,25 @@ function getStatus() {
   return document.fullscreenElement ? "on" : "off";
 }
 
-/** Browsers only allow this right after a click. Returns whether it worked. */
+const ANSWER_MS = 3000;
+
+/**
+ * Browsers only allow this right after a click. Returns whether it worked. Some
+ * embedded browsers never answer, which counts as a refusal.
+ */
 export async function enterFullScreen() {
+  const noAnswer = new Promise<void>((resolve) => {
+    setTimeout(resolve, ANSWER_MS);
+  });
   try {
-    await document.documentElement.requestFullscreen();
-    return true;
+    await Promise.race([
+      document.documentElement.requestFullscreen(),
+      noAnswer,
+    ]);
   } catch {
     return false;
   }
+  return document.fullscreenElement !== null;
 }
 
 export function leaveFullScreen() {
