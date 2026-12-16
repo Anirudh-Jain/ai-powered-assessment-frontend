@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ActionButton } from "@/components/forms";
+import { StartButton } from "@/components/start-button";
 import { Card, PageHeader } from "@/components/ui";
-import { startExam } from "@/lib/actions";
 import { path } from "@/lib/api";
 import { load, requireRole } from "@/lib/dal";
 import { count } from "@/lib/format";
@@ -60,12 +59,19 @@ export default async function ExamIntroPage({
           {exam.block_paste && (
             <li>You cannot paste text from elsewhere into your answers.</li>
           )}
+          {exam.full_screen && (
+            <li>
+              <strong className="font-medium text-ink">
+                This assessment uses full screen.
+              </strong>{" "}
+              If you leave it, the questions are covered until you return, and
+              the clock keeps running. The creator sees when you left and for
+              how long. If your device has no full screen, you can still take
+              the assessment, and the creator sees that too.
+            </li>
+          )}
         </ul>
-        <ActionButton
-          action={startExam.bind(null, id)}
-          label="Start assessment"
-          pendingLabel="Starting…"
-        />
+        <StartButton examId={id} fullScreen={exam.full_screen} />
       </Card>
     </>
   );

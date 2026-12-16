@@ -75,6 +75,12 @@ export function ExamForm({
           label="Block pasting"
           hint="Participants can still move their own text around."
         />
+        <Setting
+          name="full_screen"
+          defaultChecked={exam?.full_screen}
+          label="Ask for full screen"
+          hint="Covers the questions while a participant is out of full screen, and shows you each time they left it. Devices without full screen, such as iPhones, still work."
+        />
       </fieldset>
     </ActionForm>
   );

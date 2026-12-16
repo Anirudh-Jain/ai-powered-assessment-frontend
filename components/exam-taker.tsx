@@ -19,6 +19,7 @@ import { QuestionMap } from "./question-map";
 import { buttonClass, buttonFocus, Card, FormMessage, inputClass } from "./ui";
 import { useActivity } from "./use-activity";
 import { useFlags } from "./use-flags";
+import { leaveFullScreen, useFullScreen } from "./use-full-screen";
 
 const AUTOSAVE_DELAY_MS = 1500;
 const RETRY_DELAY_MS = 5000;
@@ -51,8 +52,11 @@ export function ExamTaker({ submission }: { submission: Submission }) {
     attemptId: submission.id,
     recording: submission.record_activity,
     blockPaste: submission.block_paste,
+    fullScreen: submission.full_screen,
     onReport: () => scheduleSave(0),
   });
+  const fullScreen = useFullScreen(submission.full_screen);
+  const covered = fullScreen.covered && !submitting;
 
   const dirty = useRef(new Set<string>());
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -124,6 +128,9 @@ export function ExamTaker({ submission }: { submission: Submission }) {
       submitStarted.current = false;
       // If it was already submitted elsewhere, this shows the result instead.
       router.refresh();
+    } else {
+      activity.finish();
+      leaveFullScreen();
     }
   }
 
@@ -204,7 +211,9 @@ export function ExamTaker({ submission }: { submission: Submission }) {
         <p aria-live="assertive" className="sr-only">
           {timeWarning(secondsLeft)}
         </p>
-        <details className="group pb-3 text-sm lg:hidden">
+        <details
+          className={`group pb-3 text-sm lg:hidden ${covered ? "invisible" : ""}`}
+        >
           <summary className="cursor-pointer py-1 text-brand">
             {answered} of {total} answered
           </summary>
@@ -226,57 +235,84 @@ export function ExamTaker({ submission }: { submission: Submission }) {
           The creator can see when you leave this page or paste long text.
         </p>
       )}
-      <div className="items-start gap-8 lg:grid lg:grid-cols-[1fr_14rem]">
-        <form
-          onCopy={activity.rememberOwnText}
-          onCut={activity.rememberOwnText}
-          onDragStart={activity.rememberOwnText}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void askToSubmit();
-          }}
-        >
-          <fieldset
-            disabled={submitting || secondsLeft === 0}
-            className="min-w-0"
-          >
-            <MarkSections items={submission.items}>
-              {(item, number) => (
-                <QuestionInput
-                  key={item.question_id}
-                  item={item}
-                  number={number}
-                  value={answers[item.question_id]}
-                  onChange={(value) => setAnswer(item.question_id, value)}
-                  flagged={flags.has(item.question_id)}
-                  onFlag={() => toggleFlag(item.question_id)}
-                  onEnter={() => activity.enterQuestion(item.question_id)}
-                  onInsert={(event, data) =>
-                    activity.insertText(event, data, item.question_id)
-                  }
-                />
-              )}
-            </MarkSections>
-          </fieldset>
-          <div className="mt-6 space-y-4">
-            <FormMessage error={error} />
-            <button className={buttonClass()} disabled={submitting}>
-              {submitting ? "Submitting…" : "Submit assessment"}
-            </button>
+      <div className="relative">
+        {covered && (
+          <div className="absolute inset-0 z-[5]">
+            <Card className="sticky top-32 mx-auto max-w-lg text-center">
+              <h2 className="text-lg font-semibold">Continue in full screen</h2>
+              <p id="full-screen-text" className="mt-2 mb-6 text-sm text-muted">
+                The questions are covered until you return. Your answers are
+                kept, but the clock keeps running.
+              </p>
+              <button
+                type="button"
+                autoFocus
+                aria-describedby="full-screen-text"
+                className={buttonClass()}
+                onClick={async () => {
+                  if (!(await fullScreen.enter())) activity.addNoFullScreen();
+                }}
+              >
+                Open full screen
+              </button>
+            </Card>
           </div>
-        </form>
-        <aside className="sticky top-24 hidden lg:block">
-          <Card className="p-5!">
-            <h2 className="font-semibold">Questions</h2>
-            <p className="mt-1 mb-4 text-sm text-muted">
-              {answered} of {total} answered
-            </p>
-            <QuestionMap
-              questions={questions}
-              className="-m-1 max-h-[calc(100vh-20rem)] overflow-y-auto p-1"
-            />
-          </Card>
-        </aside>
+        )}
+        {/* Invisible rather than removed, to keep the scroll position. */}
+        <div
+          className={`min-h-72 items-start gap-8 lg:grid lg:grid-cols-[1fr_14rem] ${covered ? "invisible" : ""}`}
+        >
+          <form
+            onCopy={activity.rememberOwnText}
+            onCut={activity.rememberOwnText}
+            onDragStart={activity.rememberOwnText}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void askToSubmit();
+            }}
+          >
+            <fieldset
+              disabled={submitting || secondsLeft === 0}
+              className="min-w-0"
+            >
+              <MarkSections items={submission.items}>
+                {(item, number) => (
+                  <QuestionInput
+                    key={item.question_id}
+                    item={item}
+                    number={number}
+                    value={answers[item.question_id]}
+                    onChange={(value) => setAnswer(item.question_id, value)}
+                    flagged={flags.has(item.question_id)}
+                    onFlag={() => toggleFlag(item.question_id)}
+                    onEnter={() => activity.enterQuestion(item.question_id)}
+                    onInsert={(event, data) =>
+                      activity.insertText(event, data, item.question_id)
+                    }
+                  />
+                )}
+              </MarkSections>
+            </fieldset>
+            <div className="mt-6 space-y-4">
+              <FormMessage error={error} />
+              <button className={buttonClass()} disabled={submitting}>
+                {submitting ? "Submitting…" : "Submit assessment"}
+              </button>
+            </div>
+          </form>
+          <aside className="sticky top-24 hidden lg:block">
+            <Card className="p-5!">
+              <h2 className="font-semibold">Questions</h2>
+              <p className="mt-1 mb-4 text-sm text-muted">
+                {answered} of {total} answered
+              </p>
+              <QuestionMap
+                questions={questions}
+                className="-m-1 max-h-[calc(100vh-20rem)] overflow-y-auto p-1"
+              />
+            </Card>
+          </aside>
+        </div>
       </div>
       {!submitting && dialog}
     </>

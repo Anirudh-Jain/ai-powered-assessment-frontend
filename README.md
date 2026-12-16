@@ -37,7 +37,8 @@ stack, and deployment steps.
   points and shuffled for each participant.
 - **Signs of cheating:** a creator can choose to see when a participant left the
   page or pasted long text, and can block pasting. Participants are told first,
-  and it never changes a score.
+  and it never changes a score. Full screen can be asked for too: the questions are
+  covered while a participant is out of it.
 - **Finding your way in an assessment:** a question list shows what is answered,
   questions can be flagged for review, and the timer warns at five minutes and
   one minute.
