@@ -121,6 +121,7 @@ function examBody(form: FormData) {
     pass_percentage: number(form, "pass_percentage"),
     record_activity: form.has("record_activity"),
     block_paste: form.has("block_paste"),
+    full_screen: form.has("full_screen"),
   };
 }
 

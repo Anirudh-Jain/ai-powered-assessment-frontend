@@ -24,6 +24,7 @@ export type Exam = {
   is_published: boolean;
   record_activity: boolean;
   block_paste: boolean;
+  full_screen: boolean;
   created_at: string;
   teacher_name: string;
   question_count: number;
@@ -97,8 +98,8 @@ export type SubmissionItem = {
 };
 
 type Activity = {
-  kind: "away" | "paste";
-  /** Seconds away, or characters pasted. */
+  kind: "away" | "paste" | "full_screen_exit" | "no_full_screen";
+  /** Seconds away or out of full screen, or characters pasted. */
   amount: number;
   question_id: string | null;
 };
@@ -109,7 +110,8 @@ export type Submission = SubmissionSummary & {
   seconds_remaining: number | null;
   record_activity: boolean;
   block_paste: boolean;
-  /** Creators only, and only if the assessment records activity. */
+  full_screen: boolean;
+  /** Creators only, and only if the assessment records anything. */
   activity: ActivityEvent[] | null;
   items: SubmissionItem[];
 };
